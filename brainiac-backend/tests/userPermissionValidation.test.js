@@ -1,0 +1,27 @@
+const checkIfAdmin = require("../userPermissionValidation");
+//user objects
+const user1 = {
+    username: 'user1',
+    password: 'sdkfvnsdkj',
+    privileges: 'standard-user'
+}
+const user2 = {
+    username: 'user2',
+    password: 'asdasds',
+    privileges: 'administrator'
+}
+
+describe('Administrator Privilege Check', () => {
+
+    test('reject if user is not an administrator', () => {
+
+        expect(checkIfAdmin(user1)).toEqual(false);
+
+    })
+
+    test('accept if user has administrator privileges', () => {
+
+        expect(checkIfAdmin(user2)).toEqual(true);
+
+    })
+})
