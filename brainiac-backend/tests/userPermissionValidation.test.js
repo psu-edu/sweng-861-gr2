@@ -1,5 +1,5 @@
 const checkIfAdmin = require("../userPermissionValidation");
-//user objects
+//user objects.. in later implementation, we will check users that have been added to our MongoDB database, which will have a similar structure.
 const user1 = {
     username: 'user1',
     password: 'sdkfvnsdkj',
