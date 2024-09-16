@@ -5,7 +5,7 @@ const saltRounds = 10
 
 /**
  * Creates a new user with a hashed password.
- * @param {Object} userCredentials - The data to create a new user.
+ * @param {Object} userCredentials - The data (username, email, password) to create a new user.
  * @returns {Promise<Object>} - The new user.
  */
 const createUser = async (userCredentials) => {
@@ -19,7 +19,7 @@ const createUser = async (userCredentials) => {
 
   // In further implementations, we will check that the user credentials are valid (ex. email address correct format, password has a special character, etc.)
 
-  // Hash password
+  // Hashed password using bcyrpt
   const hashedPassword = await bcrypt.hash(password, saltRounds)
 
   // Create user
@@ -30,8 +30,8 @@ const createUser = async (userCredentials) => {
 /**
  * Validates user credentials.
  * @param {string} username - The username of the user.
- * @param {string} password - The plain text password.
- * @returns {Promise<boolean>} - True if valid, false otherwise.
+ * @param {string} password - The password of the user.
+ * @returns {Promise<boolean>} - Valid or invalid (true or false).
  */
 const validateUser = async (username, password) => {
   const user = await User.findOne({ username })
@@ -39,9 +39,9 @@ const validateUser = async (username, password) => {
     return false
   }
 
-  // Compare hashed password
-  const isMatch = await bcrypt.compare(password, user.password)
-  return isMatch
+  // Check is password matches hashed password
+  const passwordsMatch = await bcrypt.compare(password, user.password)
+  return passwordsMatch
 }
 
 module.exports = {
