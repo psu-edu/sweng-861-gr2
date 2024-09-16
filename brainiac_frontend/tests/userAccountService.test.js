@@ -36,7 +36,7 @@ describe('User Account Service', () => {
       expect(newUser).not.toBeNull()
       expect(newUser.username).toBe(userCredentials.username)
       expect(newUser.email).toBe(userCredentials.email)
-      expect(newUser.password).not.toBe(userCredentials.password) // Ensure password is hashed
+      expect(newUser.password).not.toBe(userCredentials.password)
     })
 
     it('should not allow duplicate usernames or emails', async () => {
