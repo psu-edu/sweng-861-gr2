@@ -1,4 +1,5 @@
 const { validateUsername, validatePassword } = require('../userValidation')
+const { createUserAccount } = require('../userAccountService');
 
 describe('User Validation Tests', () => {
   describe('validateUsername', () => {
@@ -52,3 +53,29 @@ describe('User Validation Tests', () => {
     })
   })
 })
+
+describe('User Account Creation Tests', () => {
+    test('should create account with valid credentials', async () => {
+      const result = await createUserAccount('newUser', 'ValidPassword1!', 'email@example.com');
+      expect(result.success).toBe(true);
+    });
+  
+    test('should fail with invalid username', async () => {
+      const result = await createUserAccount('short', 'ValidPassword1!', 'email@example.com');
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Username must be at least 5 characters long');
+    });
+  
+    test('should fail with invalid password', async () => {
+      const result = await createUserAccount('newUser', 'short', 'email@example.com');
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Password must be at least 8 characters long and include a symbol, number, uppercase, and lowercase letter');
+    });
+  
+    test('should fail with existing username', async () => {
+      await createUserAccount('existingUser', 'ValidPassword1!', 'email@example.com'); // Create initial account
+      const result = await createUserAccount('existingUser', 'ValidPassword1!', 'anotheremail@example.com');
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('Username already taken');
+    });
+  });
