@@ -4,11 +4,22 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
+const userRoute = require("./routes/userRoute");
+const proctorRoute = require("./routes/proctorRoute");
+const contentRoute = require("./routes/contentRoute");
+
 const App = express();
 
+//middleware
 App.use(cors());
 App.use(express.json());
 
+//routes
+App.use("/api/proctor", proctorRoute);
+App.use("/api/user", userRoute);
+App.use("/api/content", contentRoute);
+
+//listen to port after db is connected check
 mongoose
   .connect(process.env.MONGO_DB)
   .then(() => {
