@@ -25,6 +25,8 @@
     "winston": "^3.14.2"
   },
   "devDependencies": {
+    "jest": "^29.7.0",
+    "mockingoose": "^2.16.2",
     "ts-jest": "^29.2.5"
   }
 }
