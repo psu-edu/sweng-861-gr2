@@ -17,6 +17,12 @@ const userSchema = new Schema(
       type: String,
       required: true,
     },
+    friendsList: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "User", // Refers to the User model for other users
+      },
+    ],
   },
   { timestamps: true }
 );
