@@ -4,9 +4,9 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 
-const userRoute = require("./routes/userRoute");
-const proctorRoute = require("./routes/proctorRoute");
-const contentRoute = require("./routes/contentRoute");
+const userRoute = require("./routes/user");
+const proctorRoute = require("./routes/proctor");
+const contentRoute = require("./routes/content");
 
 const App = express();
 

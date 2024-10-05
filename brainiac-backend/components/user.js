@@ -47,6 +47,84 @@ const createUser = async (req, res) => {
   }
 };
 
+const authenticateLogin = async (req, res) => {
+  const { username, password } = req.body;
+
+  try {
+    // Check if the user exists
+    const user = await User.findOne({ username });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Check if the password matches (assuming passwords are hashed)
+    const isMatch = await bcrypt.compare(password, user.password); // Use bcrypt to compare hashed passwords
+
+    if (!isMatch) {
+      return res.status(401).json({ error: "Invalid Password" });
+    }
+
+    // If the username and password are correct, return user data (exclude password)
+    return res.status(200).json({
+      name: user.name,
+      username: user.username,
+      _id: user._id,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: "Server error" });
+  }
+};
+
+const addFriend = async (user, friend, res) => {
+  try {
+    const userA = await User.findOne({ username: user });
+    const userB = await User.findOne({ username: friend });
+
+    if (!userB) {
+      return res.status(404).json({ message: "UserB does not exist" });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userA._id,
+      { $push: { friendsList: userB._id } },
+      { new: true }
+    );
+
+    if (updatedUser) {
+      res.status(200).json({
+        message: "Friend added successfully!",
+        friendsList: updatedUser.friendsList,
+      });
+    } else {
+      res.status(404).json({ message: "User not found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error adding friend", error });
+  }
+};
+
+const removeFriend = async (user, friend, res) => {
+  try {
+    const updatedUser = await User.findByIdAndUpdate(
+      user,
+      { $pull: { friendsList: friend } },
+      { new: true }
+    );
+
+    if (updatedUser) {
+      res.status(200).json({
+        message: "Friend deleted successfully!",
+        friendsList: updatedUser.friendsList,
+      });
+    } else {
+      res.status(404).json({ message: "User not found" });
+    }
+  } catch (error) {
+    res.status(500).json({ message: "Error adding friend", error });
+  }
+};
+
 //delete User
 const deleteUser = async (req, res) => {
   const { id } = req.params;
@@ -63,6 +141,7 @@ const deleteUser = async (req, res) => {
 
   res.status(200).json(deleteUser);
 };
+
 //update User
 const updateUser = async (req, res) => {
   const { id } = req.params;
@@ -88,7 +167,10 @@ const updateUser = async (req, res) => {
 module.exports = {
   getAllUsers,
   getUser,
+  authenticateLogin,
   createUser,
+  addFriend,
   deleteUser,
+  removeFriend,
   updateUser,
 };
