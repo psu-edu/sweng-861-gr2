@@ -1,0 +1,37 @@
+const content = require('../content');
+const opentdb = require('open-trivia-db')
+const quizData = require('../../models/tests/quizData');
+const Quiz = require('../../models/Quiz');
+
+describe('Validate content functions', () => {
+    const session = it('returns valid session token', async () => {
+        const session = await content.getOpenTDBApiSession();
+        expect(session.length).toBe(64);
+        return session
+    });
+
+    it('Should generates two new questions', async () => {
+        const questions = await content.generateQuestions(opentdb.Category.random(), 2, opentdb.QuestionDifficulties.Easy, session);
+        expect(questions[0]).toHaveProperty('type', 'difficulty', 'category', 'question', 'answers', 'solution');
+        expect(questions[1]).toHaveProperty('type', 'difficulty', 'category', 'question', 'answers', 'solution');
+    }, 15000);
+
+    it('Should generate a quiz with 7 questions and delete it', async () => {
+        const session = await content.getOpenTDBApiSession();
+        const quiz = await content.generateQuiz('2024/08/06', opentdb.Category.random(), 7, session);
+        expect(quiz.questions[0].difficulty).toBe('easy');
+        expect(quiz.questions[1].difficulty).toBe('easy');
+        expect(quiz.questions[2].difficulty).toBe('medium');
+        expect(quiz.questions[3].difficulty).toBe('medium');
+        expect(quiz.questions[4].difficulty).toBe('hard');
+        expect(quiz.questions[5].difficulty).toBe('hard');
+        expect(quiz.questions[6].difficulty).toBe('hard');
+        await content.deleteQuiz(quiz._id);
+    }, 40000);
+
+    it('Should create a custom quiz and delete it', async () => {
+        const quiz = await content.createQuiz(quizData.validQuizContents);
+        await content.deleteQuiz(quiz._id);
+    });
+
+});

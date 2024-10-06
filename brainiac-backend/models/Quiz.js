@@ -1,5 +1,5 @@
-const mongoose = require('mongoose');
 require('dotenv').config();
+const mongoose = require('mongoose');
 
 mongoose.connect(process.env.MONGODB_CONNECT_STRING);
 
@@ -13,7 +13,7 @@ const questionSchema = new mongoose.Schema({
 })
 
 const quizSchema = new mongoose.Schema({
-    date: {type: Date, required: true},
+    date: {type: Date, required: true, unique: true},
     category: { type: String, required: true},
     questions: [questionSchema]
 })
