@@ -81,20 +81,39 @@ const addFriend = async (user, friend, res) => {
     const userA = await User.findOne({ username: user });
     const userB = await User.findOne({ username: friend });
 
-    if (!userB) {
-      return res.status(404).json({ message: "UserB does not exist" });
+    if (!userA || !userB) {
+      return res
+        .status(404)
+        .json({ message: "One or both users do not exist" });
     }
 
-    const updatedUser = await User.findByIdAndUpdate(
+    if (user === friend) {
+      return res
+        .status(400)
+        .json({ message: "Cannot add yourself to the friends list" });
+    }
+
+    if (userA.friendsList.includes(userB._id)) {
+      return res.status(400).json({ message: "Friend is already added" });
+    }
+
+    const updatedUserA = await User.findByIdAndUpdate(
       userA._id,
       { $push: { friendsList: userB._id } },
       { new: true }
     );
 
-    if (updatedUser) {
+    const updatedUserB = await User.findByIdAndUpdate(
+      userB._id,
+      { $push: { friendsList: userA._id } },
+      { new: true }
+    );
+
+    if (updatedUserA && updatedUserB) {
       res.status(200).json({
-        message: "Friend added successfully!",
-        friendsList: updatedUser.friendsList,
+        message: "Friend added successfully for both users!",
+        userA_friendsList: updatedUserA.friendsList,
+        userB_friendsList: updatedUserB.friendsList,
       });
     } else {
       res.status(404).json({ message: "User not found" });
@@ -106,22 +125,36 @@ const addFriend = async (user, friend, res) => {
 
 const removeFriend = async (user, friend, res) => {
   try {
-    const updatedUser = await User.findByIdAndUpdate(
-      user,
-      { $pull: { friendsList: friend } },
+    const userA = await User.findOne({ username: user });
+    const userB = await User.findOne({ username: friend });
+
+    if (!userA || !userB) {
+      return res.status(404).json({ message: "UserB does not exist" });
+    }
+
+    const updatedUserA = await User.findByIdAndUpdate(
+      userA._id,
+      { $pull: { friendsList: userB._id } },
       { new: true }
     );
 
-    if (updatedUser) {
+    const updatedUserB = await User.findByIdAndUpdate(
+      userB._id,
+      { $pull: { friendsList: userA._id } },
+      { new: true }
+    );
+
+    if (updatedUserA && updatedUserB) {
       res.status(200).json({
-        message: "Friend deleted successfully!",
-        friendsList: updatedUser.friendsList,
+        message: "Friend deleted successfully from both users!",
+        userA_friendsList: updatedUserA.friendsList,
+        userB_friendsList: updatedUserB.friendsList,
       });
     } else {
       res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
-    res.status(500).json({ message: "Error adding friend", error });
+    res.status(500).json({ message: "Error removing friend", error });
   }
 };
 
