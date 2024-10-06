@@ -20,7 +20,7 @@ const userSchema = new Schema(
     friendsList: [
       {
         type: Schema.Types.ObjectId,
-        ref: "User", // Refers to the User model for other users
+        ref: "User",
       },
     ],
   },
