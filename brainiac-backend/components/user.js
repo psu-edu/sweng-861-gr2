@@ -70,6 +70,7 @@ const authenticateLogin = async (req, res) => {
       name: user.name,
       username: user.username,
       _id: user._id,
+      message: "Logged in " + user.username,
     });
   } catch (err) {
     return res.status(500).json({ error: "Server error" });
