@@ -8,10 +8,30 @@ const userRoute = require("./routes/user");
 const proctorRoute = require("./routes/proctor");
 const contentRoute = require("./routes/content");
 
+const session = require("express-session");
+const passport = require("./passportConfig");
+
 const App = express();
 
+// Retain session, and load current session if it exists.
+App.use(
+  session({
+    secret: process.env.SECRET_KEY,
+    resave: false,
+    saveUninitialized: false,
+  })
+);
+App.use(passport.initialize());
+App.use(passport.session());
+
 //middleware
-App.use(cors());
+App.use(
+  cors({
+    origin: "http://localhost",
+    methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+    credentials: true,
+  })
+);
 App.use(express.json());
 
 //routes
