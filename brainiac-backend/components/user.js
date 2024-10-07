@@ -159,7 +159,7 @@ const removeFriend = async (user, friend, res) => {
   }
 };
 
-//delete User
+//delete User and remove from any friends list
 const deleteUser = async (req, res) => {
   const { id } = req.params;
 
@@ -167,35 +167,59 @@ const deleteUser = async (req, res) => {
     return res.status(404).json({ error: "User does not exist" });
   }
 
-  const deleteUser = await User.findOneAndDelete({ _id: id });
+  userToDelete = await User.findById(id);
 
-  if (!deleteUser) {
+  if (!userToDelete) {
     return res.status(404).json({ error: "User does not exist" });
   }
 
-  res.status(200).json(deleteUser);
+  try {
+    await User.updateMany(
+      { friendsList: userToDelete._id },
+      { $pull: { friendsList: userToDelete._id } }
+    );
+
+    const deletedUser = await User.findByIdAndDelete(id);
+
+    res.status(200).json({
+      message: "User removed successfully",
+      deletedUser,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting user", error });
+  }
 };
 
 //update User
 const updateUser = async (req, res) => {
   const { id } = req.params;
+  const { username, password, name } = req.body;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(404).json({ error: "User does not exist" });
   }
 
-  const updateUser = await User.findOneAndUpdate(
-    { _id: id },
-    {
-      ...req.body,
+  try {
+    const updates = {};
+    if (username) updates.username = username;
+    if (name) updates.name = name;
+
+    if (password) {
+      updates.password = await bcrypt.hash(password, saltRounds);
     }
-  );
+    const updatedUser = await User.findOneAndUpdate(
+      { _id: id },
+      { $set: updates },
+      { new: true }
+    );
 
-  if (!updateUser) {
-    return res.status(404).json({ error: "User does not exist" });
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User does not exist" });
+    }
+    res.status(200).json(updatedUser);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating user", error });
   }
-
-  res.status(200).json(updateUser);
 };
 
 module.exports = {
