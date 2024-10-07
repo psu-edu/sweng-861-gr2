@@ -2,12 +2,15 @@ const User = require("../models/User");
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
+const passport = require("../passportConfig");
 
 const saltRounds = 10;
 
 //get all Users
 const getAllUsers = async (req, res) => {
-  const allUsers = await User.find({}).sort({ createdAt: -1 });
+  const allUsers = await User.find({})
+    .sort({ createdAt: -1 })
+    .select(["_id", "username"]);
   res.status(200).json(allUsers);
 };
 // get single User
@@ -17,7 +20,7 @@ const getUser = async (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(id)) {
     return res.status(404).json({ error: "User does not exist" });
   }
-  const singleUser = await User.findById(id);
+  const singleUser = await User.findById(id).select(["_id", "username"]);
 
   if (!singleUser) {
     return res.status(404).json({ error: "User does not exist" });
@@ -47,34 +50,62 @@ const createUser = async (req, res) => {
   }
 };
 
-const authenticateLogin = async (req, res) => {
-  const { username, password } = req.body;
+// const authenticateLogin = (req, res, next) => {
+//   passport.authenticate("local", (err, user, info) => {
+//     if (err) {
+//       return res.status(500).json({ error: "Server error" });
+//     }
+//     if (!user) {
+//       return res
+//         .status(401)
+//         .json({ error: info.message || "Invalid credentials" });
+//     }
 
-  try {
-    // Check if the user exists
-    const user = await User.findOne({ username });
+//     req.logIn(user, (loginErr) => {
+//       if (loginErr) {
+//         return res.status(500).json({ error: "Login failed" });
+//       }
 
+//       return res.status(200).json({
+//         name: user.name,
+//         username: user.username,
+//         _id: user._id,
+//         message: "Logged in " + user.username,
+//       });
+//     });
+//   })(req, res, next);
+// };
+
+const authenticateLogin = (req, res, next) => {
+  passport.authenticate("local", (err, user, info) => {
+    if (err) {
+      console.error("Passport authentication error:", err); // Log the error to track it
+      return res
+        .status(500)
+        .json({ error: "Server error during authentication" });
+    }
     if (!user) {
-      return res.status(404).json({ error: "User not found" });
+      console.log("Invalid credentials:", info); // Log invalid login attempts
+      return res
+        .status(401)
+        .json({ error: info?.message || "Invalid credentials" });
     }
 
-    // Check if the password matches (assuming passwords are hashed)
-    const isMatch = await bcrypt.compare(password, user.password); // Use bcrypt to compare hashed passwords
+    req.logIn(user, (loginErr) => {
+      if (loginErr) {
+        console.error("Error during login:", loginErr); // Log the error for debugging
+        return res.status(500).json({ error: "Login failed" });
+      }
 
-    if (!isMatch) {
-      return res.status(401).json({ error: "Invalid Password" });
-    }
-
-    // If the username and password are correct, return user data (exclude password)
-    return res.status(200).json({
-      name: user.name,
-      username: user.username,
-      _id: user._id,
-      message: "Logged in " + user.username,
+      // If login succeeds, return user info
+      return res.status(200).json({
+        name: user.name,
+        username: user.username,
+        _id: user._id,
+        message: "Logged in " + user.username,
+      });
     });
-  } catch (err) {
-    return res.status(500).json({ error: "Server error" });
-  }
+  })(req, res, next);
 };
 
 const addFriend = async (user, friend, res) => {
@@ -161,6 +192,11 @@ const removeFriend = async (user, friend, res) => {
 
 //delete User and remove from any friends list
 const deleteUser = async (req, res) => {
+  if (!req.isAuthenticated())
+    return res.status(401).json({
+      error: "You are not logged in. Log in or create an account to continue.",
+    });
+  const username = req.user.username;
   const { id } = req.params;
 
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -222,6 +258,29 @@ const updateUser = async (req, res) => {
   }
 };
 
+const logoutHandler = async (req, res) => {
+  try {
+    if (!req.isAuthenticated())
+      return res.status(401).json({
+        error:
+          "You are not logged in. Log in or create an account to continue.",
+      });
+    const username = req.user.username;
+    req.logout((err) => {
+      if (err) {
+        return next(err);
+      }
+      console.log(username + " logged out successfully");
+      return res.status(200).json({
+        message: `${username} logged out successfully`,
+      });
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+    return res.status(500).json({ error: "An error occurred during logout" });
+  }
+};
+
 module.exports = {
   getAllUsers,
   getUser,
@@ -231,4 +290,5 @@ module.exports = {
   deleteUser,
   removeFriend,
   updateUser,
+  logoutHandler,
 };
