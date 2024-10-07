@@ -19,7 +19,7 @@ router.get("/", getAllUsers);
 
 router.get("/:id", getUser);
 
-router.post("/", isAuthenticated, createUser);
+router.post("/", createUser);
 
 router.post("/login", authenticateLogin);
 
