@@ -17,8 +17,7 @@ describe('Validate content functions', () => {
     }, 15000);
 
     it('Should generate a quiz with 7 questions and delete it', async () => {
-        const session = await content.getOpenTDBApiSession();
-        const quiz = await content.generateQuiz('2024/08/06', opentdb.Category.random(), 7, session);
+        const quiz = await content.generateQuiz('2024/08/06', opentdb.Category.random(), 7);
         expect(quiz.questions[0].difficulty).toBe('easy');
         expect(quiz.questions[1].difficulty).toBe('easy');
         expect(quiz.questions[2].difficulty).toBe('medium');

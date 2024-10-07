@@ -1,0 +1,48 @@
+const content = require('../content');
+const express = require('express');
+const supertest = require('supertest');
+const Quiz = require('../../models/Quiz');
+const quizData = require('../../models/tests/quizData');
+const opentdb = require('open-trivia-db');
+
+describe('Verify content API', () => {
+    beforeEach(() => {
+        // Create server app
+        app = express();
+
+        // Enable json parsing
+        app.use(express.json());
+
+        // Mount content routes
+        app.use('/content/', content);
+
+        // start test app
+        api = supertest(app)
+    });
+
+    it('Should create and delete a quiz', async () => {
+        const response = await api.post('/content/quiz')
+            .send(quizData.validQuizContents);
+        expect(response.status).toBe(200);
+        const response2 = await api.delete('/content/quiz/' + response.body.quiz._id);
+        expect(response2.status).toBe(204);
+    });
+
+    it('Should create an auto-generated quiz and delete it', async () => {
+        const response = await api.post('/content/quiz/generate')
+            .send({
+                date: "2024/06/09",
+                category: opentdb.Category.random(),
+                numQues: 9
+            });
+        expect(response.status).toBe(200);
+        const response2 = await api.delete('/content/quiz/' + response.body.quiz._id);
+        expect(response2.status).toBe(204);
+    }, 20000);
+
+    it('Should return a list of all quizzes', async () => {
+        const response = await api.get('/content/quiz');
+        expect(response.body).toHaveProperty('quizzes');
+        expect(response.body.quizzes[0]).toHaveProperty('date', 'category', 'questions');
+    });
+});

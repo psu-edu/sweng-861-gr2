@@ -74,8 +74,10 @@ const generateQuestions = async (category, numQues, difficulty, session) => {
     return questions
 }
 
-const generateQuiz = async (date, category, numQues, session) => {
+const generateQuiz = async (date, category, numQues) => {
     
+    const session = await getOpenTDBApiSession();
+
     const numQuesPerDif = Math.floor(numQues/3);
     const remainder = numQues % 3;
 
@@ -117,6 +119,7 @@ const deleteQuiz = async (id) => {
     logger.info('Deleting quiz id: ' + id);
     const quiz = await Quiz.findByIdAndDelete(id);
     logger.info('Successfully deleted quiz id: ' + id);
+    return quiz
 }
 
 module.exports = {
