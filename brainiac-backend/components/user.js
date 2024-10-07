@@ -31,11 +31,11 @@ const getUser = async (req, res) => {
 //create new User
 
 const createUser = async (req, res) => {
-  const { username, password, name } = req.body;
+  const { username, password, name, userType } = req.body;
 
   const sanitizedUsername = validator.escape(username).trim();
   const sanitizedName = validator.escape(name).trim();
-
+  const sanitizedType = validator.escape(userType).trim();
   try {
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
@@ -43,6 +43,7 @@ const createUser = async (req, res) => {
       username: sanitizedUsername,
       password: hashedPassword,
       name: sanitizedName,
+      userType: sanitizedType,
     });
     res.status(200).json(newUser);
   } catch (error) {
@@ -50,54 +51,22 @@ const createUser = async (req, res) => {
   }
 };
 
-// const authenticateLogin = (req, res, next) => {
-//   passport.authenticate("local", (err, user, info) => {
-//     if (err) {
-//       return res.status(500).json({ error: "Server error" });
-//     }
-//     if (!user) {
-//       return res
-//         .status(401)
-//         .json({ error: info.message || "Invalid credentials" });
-//     }
-
-//     req.logIn(user, (loginErr) => {
-//       if (loginErr) {
-//         return res.status(500).json({ error: "Login failed" });
-//       }
-
-//       return res.status(200).json({
-//         name: user.name,
-//         username: user.username,
-//         _id: user._id,
-//         message: "Logged in " + user.username,
-//       });
-//     });
-//   })(req, res, next);
-// };
-
 const authenticateLogin = (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) {
-      console.error("Passport authentication error:", err); // Log the error to track it
-      return res
-        .status(500)
-        .json({ error: "Server error during authentication" });
+      return res.status(500).json({ error: "Server error" });
     }
     if (!user) {
-      console.log("Invalid credentials:", info); // Log invalid login attempts
       return res
         .status(401)
-        .json({ error: info?.message || "Invalid credentials" });
+        .json({ error: info.message || "Invalid credentials" });
     }
 
     req.logIn(user, (loginErr) => {
       if (loginErr) {
-        console.error("Error during login:", loginErr); // Log the error for debugging
         return res.status(500).json({ error: "Login failed" });
       }
 
-      // If login succeeds, return user info
       return res.status(200).json({
         name: user.name,
         username: user.username,
@@ -108,27 +77,143 @@ const authenticateLogin = (req, res, next) => {
   })(req, res, next);
 };
 
-const addFriend = async (user, friend, res) => {
+const isAuthenticated = (req, res, next) => {
+  if (req.isAuthenticated()) {
+    return next(); // User is authenticated, proceed to the next middleware/route handler
+  }
+  return res.status(401).json({ message: "User not authenticated" });
+};
+
+// const authenticateLogin = (req, res, next) => {
+//   passport.authenticate("local", (err, user, info) => {
+//     if (err) {
+//       console.error("Passport authentication error:", err); // Log the error to track it
+//       return res
+//         .status(500)
+//         .json({ error: "Server error during authentication" });
+//     }
+//     if (!user) {
+//       console.log("Invalid credentials:", info); // Log invalid login attempts
+//       return res
+//         .status(401)
+//         .json({ error: info?.message || "Invalid credentials" });
+//     }
+
+//     req.logIn(user, (loginErr) => {
+//       if (loginErr) {
+//         console.error("Error during login:", loginErr); // Log the error for debugging
+//         return res.status(500).json({ error: "Login failed" });
+//       }
+
+//       // If login succeeds, return user info
+//       return res.status(200).json({
+//         name: user.name,
+//         username: user.username,
+//         _id: user._id,
+//         message: "Logged in " + user.username,
+//       });
+//     });
+//   })(req, res, next);
+// };
+// const addFriend = async (req, res) => {
+//   const { user, friend } = req.body;
+//   const activeUser = req.user;
+//   try {
+//     const userA = await User.findOne({ username: user });
+//     const userB = await User.findOne({ username: friend });
+
+//     if (!userA || !userB) {
+//       return res
+//         .status(404)
+//         .json({ message: "One or both users do not exist" });
+//     }
+//     if (
+//       activeUser.userType !== "admin" &&
+//       activeUser.username !== userA.username
+//     ) {
+//       return res.status(403).json({
+//         error: "You do not have the right privileges to add a friend",
+//       });
+//     }
+//     if (user === friend) {
+//       return res
+//         .status(400)
+//         .json({ message: "Cannot add yourself to the friends list" });
+//     }
+
+//     if (userA.friendsList.includes(userB._id)) {
+//       return res.status(400).json({ message: "Friend is already added" });
+//     }
+
+//     const updatedUserA = await User.findByIdAndUpdate(
+//       userA._id,
+//       { $push: { friendsList: userB._id } },
+//       { new: true }
+//     );
+
+//     const updatedUserB = await User.findByIdAndUpdate(
+//       userB._id,
+//       { $push: { friendsList: userA._id } },
+//       { new: true }
+//     );
+
+//     if (updatedUserA && updatedUserB) {
+//       res.status(200).json({
+//         message: "Friend added successfully for both users!",
+//         userA_friendsList: updatedUserA.friendsList,
+//         userB_friendsList: updatedUserB.friendsList,
+//       });
+//     } else {
+//       res.status(404).json({ message: "User not found" });
+//     }
+//   } catch (error) {
+//     res.status(500).json({ message: "Error adding friend", error });
+//   }
+// };
+const addFriend = async (req, res) => {
+  const { user, friend } = req.body; // Extracting user and friend from request body
+  const activeUser = req.user; // Assuming req.user is set by Passport or similar middleware
+
   try {
+    console.log("Received request to add friend:", { user, friend });
+
     const userA = await User.findOne({ username: user });
     const userB = await User.findOne({ username: friend });
 
+    // Check if both users exist
     if (!userA || !userB) {
+      console.log("User not found:", { userA, userB });
       return res
         .status(404)
         .json({ message: "One or both users do not exist" });
     }
 
+    // Check if the active user has permission
+    if (
+      activeUser.userType !== "admin" &&
+      activeUser.username !== userA.username
+    ) {
+      console.log("Permission denied for user:", activeUser.username);
+      return res.status(403).json({
+        error: "You do not have the right privileges to add a friend",
+      });
+    }
+
+    // Check if the user is trying to add themselves
     if (user === friend) {
+      console.log("Self-add attempt by user:", user);
       return res
         .status(400)
         .json({ message: "Cannot add yourself to the friends list" });
     }
 
+    // Check if the friend is already added
     if (userA.friendsList.includes(userB._id)) {
+      console.log("Friend already added:", userA.friendsList);
       return res.status(400).json({ message: "Friend is already added" });
     }
 
+    // Update both users' friends lists
     const updatedUserA = await User.findByIdAndUpdate(
       userA._id,
       { $push: { friendsList: userB._id } },
@@ -141,17 +226,23 @@ const addFriend = async (user, friend, res) => {
       { new: true }
     );
 
+    // Respond with success message
     if (updatedUserA && updatedUserB) {
-      res.status(200).json({
+      console.log("Successfully added friend:", { updatedUserA, updatedUserB });
+      return res.status(200).json({
         message: "Friend added successfully for both users!",
         userA_friendsList: updatedUserA.friendsList,
         userB_friendsList: updatedUserB.friendsList,
       });
     } else {
-      res.status(404).json({ message: "User not found" });
+      console.log("Failed to update users, one or both not found.");
+      return res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
-    res.status(500).json({ message: "Error adding friend", error });
+    console.error("Error adding friend:", error); // Log the error for debugging
+    return res
+      .status(500)
+      .json({ message: "Error adding friend", error: error.message });
   }
 };
 
@@ -163,7 +254,11 @@ const removeFriend = async (user, friend, res) => {
     if (!userA || !userB) {
       return res.status(404).json({ message: "UserB does not exist" });
     }
-
+    const activeUser = await User.findById(req.user._id);
+    if (activeUser.userType != "admin" && username != userA.username)
+      return res.status(404).json({
+        error: "You do not have the right privileges to remove a friend",
+      });
     const updatedUserA = await User.findByIdAndUpdate(
       userA._id,
       { $pull: { friendsList: userB._id } },
@@ -203,12 +298,17 @@ const deleteUser = async (req, res) => {
     return res.status(404).json({ error: "User does not exist" });
   }
 
-  userToDelete = await User.findById(id);
+  const userToDelete = await User.findById(id);
 
   if (!userToDelete) {
     return res.status(404).json({ error: "User does not exist" });
   }
-
+  // Check if user to be deleted is the same user who is requesting deletion, or if requesting user is an admin
+  const activeUser = await User.findById(req.user._id);
+  if (activeUser.userType != "admin" && username != userToDelete.username)
+    return res.status(404).json({
+      error: "You do not have the right privileges to delete this user",
+    });
   try {
     await User.updateMany(
       { friendsList: userToDelete._id },
@@ -252,6 +352,12 @@ const updateUser = async (req, res) => {
     if (!updatedUser) {
       return res.status(404).json({ error: "User does not exist" });
     }
+    const activeUser = await User.findById(req.user._id);
+    if (activeUser.userType != "admin" && username != updatedUser.username)
+      return res.status(404).json({
+        error: "You do not have the right privileges to update this user",
+      });
+
     res.status(200).json(updatedUser);
   } catch (error) {
     res.status(500).json({ message: "Error updating user", error });
@@ -285,6 +391,7 @@ module.exports = {
   getAllUsers,
   getUser,
   authenticateLogin,
+  isAuthenticated,
   createUser,
   addFriend,
   deleteUser,

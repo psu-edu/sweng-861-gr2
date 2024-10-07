@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
   authenticateLogin,
+  isAuthenticated,
   createUser,
   addFriend,
   getAllUsers,
@@ -18,24 +19,21 @@ router.get("/", getAllUsers);
 
 router.get("/:id", getUser);
 
-router.post("/", createUser);
+router.post("/", isAuthenticated, createUser);
 
 router.post("/login", authenticateLogin);
 
-router.post("/logout", logoutHandler);
+router.post("/logout", isAuthenticated, logoutHandler);
 
-router.post("/add-friend", (req, res) => {
-  const { user, friend } = req.body;
-  addFriend(user, friend, res);
-});
+router.post("/add-friend", isAuthenticated, addFriend);
 
-router.post("/remove-friend", (req, res) => {
+router.post("/remove-friend", isAuthenticated, (req, res) => {
   const { user, friend } = req.body;
   removeFriend(user, friend, res);
 });
 
-router.delete("/:id", deleteUser);
+router.delete("/:id", isAuthenticated, deleteUser);
 
-router.patch("/:id", updateUser);
+router.patch("/:id", isAuthenticated, updateUser);
 
 module.exports = router;
