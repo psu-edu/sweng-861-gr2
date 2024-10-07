@@ -171,8 +171,8 @@ const isAuthenticated = (req, res, next) => {
 //   }
 // };
 const addFriend = async (req, res) => {
-  const { user, friend } = req.body; // Extracting user and friend from request body
-  const activeUser = req.user; // Assuming req.user is set by Passport or similar middleware
+  const { user, friend } = req.body;
+  const activeUser = req.user;
 
   try {
     console.log("Received request to add friend:", { user, friend });
@@ -182,7 +182,6 @@ const addFriend = async (req, res) => {
 
     // Check if both users exist
     if (!userA || !userB) {
-      console.log("User not found:", { userA, userB });
       return res
         .status(404)
         .json({ message: "One or both users do not exist" });
@@ -201,7 +200,6 @@ const addFriend = async (req, res) => {
 
     // Check if the user is trying to add themselves
     if (user === friend) {
-      console.log("Self-add attempt by user:", user);
       return res
         .status(400)
         .json({ message: "Cannot add yourself to the friends list" });
@@ -209,7 +207,6 @@ const addFriend = async (req, res) => {
 
     // Check if the friend is already added
     if (userA.friendsList.includes(userB._id)) {
-      console.log("Friend already added:", userA.friendsList);
       return res.status(400).json({ message: "Friend is already added" });
     }
 
@@ -226,39 +223,59 @@ const addFriend = async (req, res) => {
       { new: true }
     );
 
-    // Respond with success message
     if (updatedUserA && updatedUserB) {
-      console.log("Successfully added friend:", { updatedUserA, updatedUserB });
       return res.status(200).json({
         message: "Friend added successfully for both users!",
         userA_friendsList: updatedUserA.friendsList,
         userB_friendsList: updatedUserB.friendsList,
       });
     } else {
-      console.log("Failed to update users, one or both not found.");
       return res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
-    console.error("Error adding friend:", error); // Log the error for debugging
     return res
       .status(500)
       .json({ message: "Error adding friend", error: error.message });
   }
 };
 
-const removeFriend = async (user, friend, res) => {
+const removeFriend = async (req, res) => {
+  const { user, friend } = req.body;
+  const activeUser = req.user;
+
   try {
     const userA = await User.findOne({ username: user });
     const userB = await User.findOne({ username: friend });
 
+    // Check if both users exist
     if (!userA || !userB) {
-      return res.status(404).json({ message: "UserB does not exist" });
+      return res
+        .status(404)
+        .json({ message: "One or both users do not exist" });
     }
-    const activeUser = await User.findById(req.user._id);
-    if (activeUser.userType != "admin" && username != userA.username)
-      return res.status(404).json({
-        error: "You do not have the right privileges to remove a friend",
+
+    // Check if the active user has permission
+    if (
+      activeUser.userType !== "admin" &&
+      activeUser.username !== userA.username
+    ) {
+      console.log("Permission denied for user:", activeUser.username);
+      return res.status(403).json({
+        error: "You do not have the right privileges to delete a friend",
       });
+    }
+    // Check if the user is trying to delete themselves
+    if (user === friend) {
+      return res
+        .status(400)
+        .json({ message: "Cannot delete yourself from the friends list" });
+    }
+
+    // Check if the friend is already added
+    if (!userA.friendsList.includes(userB._id)) {
+      return res.status(400).json({ message: "Friend is already deleted" });
+    }
+
     const updatedUserA = await User.findByIdAndUpdate(
       userA._id,
       { $pull: { friendsList: userB._id } },
