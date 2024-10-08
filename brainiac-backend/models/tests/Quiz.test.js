@@ -9,6 +9,6 @@ describe('Verify Quiz Creation', () => {
         const newQuiz = new Quiz(validQuizContents);
         await newQuiz.save();
         const id = newQuiz._id;
-        await Quiz.findByIdAndDelete(id);
+        await newQuiz.deleteOne();
     });
 });
