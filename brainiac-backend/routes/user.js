@@ -27,10 +27,7 @@ router.post("/logout", isAuthenticated, logoutHandler);
 
 router.post("/add-friend", isAuthenticated, addFriend);
 
-router.post("/remove-friend", isAuthenticated, (req, res) => {
-  const { user, friend } = req.body;
-  removeFriend(user, friend, res);
-});
+router.post("/remove-friend", isAuthenticated, removeFriend);
 
 router.delete("/:id", isAuthenticated, deleteUser);
 
