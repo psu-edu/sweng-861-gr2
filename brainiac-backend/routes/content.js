@@ -1,7 +1,8 @@
 const express = require('express');
-const content = require('../components/content');
+const contentComp = require('../components/content');
+const userComp = require('../components/user');
 const Quiz = require('../models/Quiz');
-const User = require('../models/User')
+const User = require('../models/User');
 const winston = require('winston');
 
 // Setup logging
@@ -36,9 +37,10 @@ if (process.env.NODE_ENV !== 'production') {
 var router = express.Router();
 
 // get all quizzes
-router.get('/quiz', async (req, res, next) => {
-    // TODO: add authentication check
+router.get('/quiz', userComp.isAuthenticated, async (req, res, next) => {
     try {
+        logger.info("API Endpoint hit: Get All Quizzes");
+        if (req.user.userType !== 'admin') return res.status(401).json({ error: 'Unauthorized' });
         const quizzes = await Quiz.find();
         res.status(200).json({quizzes: quizzes});
     } catch (error) {
@@ -47,9 +49,10 @@ router.get('/quiz', async (req, res, next) => {
 });
 
 // get specific quiz with id
-router.get('/quiz/:id', async (req, res, next) => {
-    // TODO: add authentication check
+router.get('/quiz/:id', userComp.isAuthenticated, async (req, res, next) => {
     try {
+        logger.info("API Endpoint hit: Get Specific Quiz");
+        if (req.user.userType !== 'admin') return res.status(401).json({ error: 'Unauthorized' });
         const quiz = await Quiz.findById(req.params.id);
         if (!quiz) return res.status(404).json({ error: "Quiz Not Found"});
         res.status(200).json({ quiz: quiz });
@@ -59,11 +62,11 @@ router.get('/quiz/:id', async (req, res, next) => {
 });
 
 // create a new quiz
-router.post('/quiz', async (req, res, next) => {
-    // TODO: add authentication check
+router.post('/quiz', userComp.isAuthenticated, async (req, res, next) => {
     try {
-        logger.info("API Endpoint Create Custom Quiz Hit." + req.body)
-        const quiz = await content.createQuiz(req.body);
+        logger.info("API Endpoint hit: Create Custom Quiz");
+        if (req.user.userType !== 'admin') return res.status(401).json({ error: 'Unauthorized' });
+        const quiz = await contentComp.createQuiz(req.body);
         if (!quiz) return res.status(404).json({ error: "Could not create quiz"});
         res.status(200).json({ quiz: quiz });
     } catch (error) {
@@ -72,11 +75,12 @@ router.post('/quiz', async (req, res, next) => {
 })
 
 // create a new auto-generated quiz
-router.post('/quiz/generate', async (req, res, next) => {
-    // TODO: add authentication check
+router.post('/quiz/generate', userComp.isAuthenticated, async (req, res, next) => {
     try {
+        logger.info("API Endpoint hit: Generate New Quiz");
+        if (req.user.userType !== 'admin') return res.status(401).json({ error: 'Unauthorized' });
         const { date, category, numQues } = req.body;
-        const quiz = await content.generateQuiz(date, category, numQues);
+        const quiz = await contentComp.generateQuiz(date, category, numQues);
         if (!quiz) return res.status(404).json({ error: "Could not generate quiz"});
         res.status(200).json({ quiz: quiz });
     } catch (error) {
@@ -85,12 +89,13 @@ router.post('/quiz/generate', async (req, res, next) => {
 })
 
 // update a specific quiz by id
-router.put('/quiz/:id', async (req, res, next) => {
-    // TODO: add authentication check
+router.put('/quiz/:id', userComp.isAuthenticated, async (req, res, next) => {
     try {
+        logger.info("API Endpoint hit: Update Quiz");
+        if (req.user.userType !== 'admin') return res.status(401).json({ error: 'Unauthorized' });
         const quiz = await Quiz.findById(req.params.id);
         if (!quiz) return res.status(404).json({ error: "Quiz Not Found"});
-        const updatedQuiz = await content.updateQuiz(req.params.id, req.body);
+        const updatedQuiz = await contentComp.updateQuiz(req.params.id, req.body);
         if (!updatedQuiz) return res.status(404).json({ error: "Failed to update quiz"});
         res.status(200).json({ quiz: updatedQuiz });
     } catch (error) {
@@ -99,13 +104,13 @@ router.put('/quiz/:id', async (req, res, next) => {
 })
 
 // delete a specific quiz by id
-router.delete('/quiz/:id', async (req, res, next) => {
-    // TODO: add authentication check
+router.delete('/quiz/:id', userComp.isAuthenticated, async (req, res, next) => {
     try {
-        logger.info('API Endpoint Delete Quiz Hit')
+        logger.info('API Endpoint hit: Delete Quiz');
+        if (req.user.userType !== 'admin') return res.status(401).json({ error: 'Unauthorized' });
         const quiz = await Quiz.findById(req.params.id);
         if (!quiz) return res.status(404).json({ error: "Quiz Not Found"});
-        const deletedQuiz = await content.deleteQuiz(req.params.id);
+        const deletedQuiz = await contentComp.deleteQuiz(req.params.id);
         res.status(204).send();
     } catch (error) {
         logger.debug("Error while processing delete quiz endpoint: " + error.message)

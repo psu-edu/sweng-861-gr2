@@ -8,7 +8,7 @@ describe('Validate content functions', () => {
         const session = await content.getOpenTDBApiSession();
         expect(session.length).toBe(64);
         return session
-    });
+    }, 10000);
 
     it('Should generates two new questions', async () => {
         const questions = await content.generateQuestions(opentdb.Category.random(), 2, opentdb.QuestionDifficulties.Easy, session);
