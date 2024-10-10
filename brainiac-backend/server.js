@@ -27,7 +27,7 @@ App.use(passport.session());
 //middleware
 App.use(
   cors({
-    origin: "http://localhost",
+    origin: "http://localhost:3001",
     methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
     credentials: true,
   })
