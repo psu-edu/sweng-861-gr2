@@ -62,6 +62,7 @@ const getUser = async (req, res) => {
 //create new User
 
 const createUser = async (req, res) => {
+  console.log("User creation route hit");
   const { username, password, name, userType } = req.body;
 
   const sanitizedUsername = validator.escape(username).trim();
@@ -372,7 +373,7 @@ const logoutHandler = async (req, res) => {
       if (err) {
         return next(err);
       }
-      logger.alert(username + " logged out successfully");
+      logger.info(username + " logged out successfully");
       return res.status(200).json({
         message: `${username} logged out successfully`,
       });
