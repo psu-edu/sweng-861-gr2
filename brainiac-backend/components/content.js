@@ -37,6 +37,7 @@ if (process.env.NODE_ENV !== 'production') {
     }));
 }
 
+// function to generate a new open trivia db api session
 const getOpenTDBApiSession = async () => {
     return await axios('https://opentdb.com/api_token.php?command=request')
         .then( async (response) => {
@@ -49,6 +50,8 @@ const getOpenTDBApiSession = async () => {
         });
 }
 
+// function to generate a number of questions of a specific category and difficulty using open trivia db
+// call this multiple times with the same session to avoid repeating questions.
 const generateQuestions = async (category, numQues, difficulty, session) => {
     await sleep(5100) // to avoid triggering opentdb api's rate limit of 1 request every 5 seconds
     const opentdbQuestions = await opentdb.getQuestions({
@@ -74,6 +77,7 @@ const generateQuestions = async (category, numQues, difficulty, session) => {
     return questions
 }
 
+// Generate a new quiz by retrieving random questions of increasing difficulty from open trivia db
 const generateQuiz = async (date, category, numQues) => {
     
     const session = await getOpenTDBApiSession();
@@ -100,6 +104,7 @@ const generateQuiz = async (date, category, numQues) => {
     return quiz
 }
 
+// Create a custom quiz based on input
 const createQuiz = async (quizContents) => {
     logger.info('Creating a new custom quiz with input: ' + quizContents);
     const quiz = new Quiz(quizContents);
@@ -108,6 +113,7 @@ const createQuiz = async (quizContents) => {
     return quiz
 }
 
+// Update an existing quiz in the database
 const updateQuiz = async (id, quizContents) => {
     logger.info('Updating quiz id ' + id + 'with new contents: ' + quizContents);
     const quiz = await Quiz.findByIdAndUpdate(id, quizContents, {new: true, runValidators: true});
@@ -115,6 +121,7 @@ const updateQuiz = async (id, quizContents) => {
     return quiz
 }
 
+// Delete a quiz
 const deleteQuiz = async (id) => {
     logger.info('Deleting quiz id: ' + id);
     const quiz = await Quiz.findByIdAndDelete(id);

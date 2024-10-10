@@ -44,6 +44,7 @@ router.get('/quiz', userComp.isAuthenticated, async (req, res, next) => {
         const quizzes = await Quiz.find();
         res.status(200).json({quizzes: quizzes});
     } catch (error) {
+        logger.debug("Internal error while processing get all quizzes endpoint: " + error.message)
         res.status(500).json({ error: error.message });
     }
 });
@@ -57,6 +58,7 @@ router.get('/quiz/:id', userComp.isAuthenticated, async (req, res, next) => {
         if (!quiz) return res.status(404).json({ error: "Quiz Not Found"});
         res.status(200).json({ quiz: quiz });
     } catch (error) {
+        logger.debug("Internal error while processing get quiz/:id endpoint: " + error.message)
         res.status(500).json({ error: error.message });
     }
 });
@@ -70,6 +72,7 @@ router.post('/quiz', userComp.isAuthenticated, async (req, res, next) => {
         if (!quiz) return res.status(404).json({ error: "Could not create quiz"});
         res.status(200).json({ quiz: quiz });
     } catch (error) {
+        logger.debug("Internal error while processing create quiz endpoint: " + error.message)
         res.status(500).json({ error: error.message });
     }
 })
@@ -84,6 +87,7 @@ router.post('/quiz/generate', userComp.isAuthenticated, async (req, res, next) =
         if (!quiz) return res.status(404).json({ error: "Could not generate quiz"});
         res.status(200).json({ quiz: quiz });
     } catch (error) {
+        logger.debug("Internal error while processing generate quiz endpoint: " + error.message)
         res.status(500).json({ error: error.message });
     }
 })
@@ -99,6 +103,7 @@ router.put('/quiz/:id', userComp.isAuthenticated, async (req, res, next) => {
         if (!updatedQuiz) return res.status(404).json({ error: "Failed to update quiz"});
         res.status(200).json({ quiz: updatedQuiz });
     } catch (error) {
+        logger.debug("Internal error while processing update quiz endpoint: " + error.message)
         res.status(500).json({ error: error.message })
     }
 })
@@ -113,7 +118,7 @@ router.delete('/quiz/:id', userComp.isAuthenticated, async (req, res, next) => {
         const deletedQuiz = await contentComp.deleteQuiz(req.params.id);
         res.status(204).send();
     } catch (error) {
-        logger.debug("Error while processing delete quiz endpoint: " + error.message)
+        logger.debug("Internal error while processing delete quiz endpoint: " + error.message)
         res.status(500).json({ error: error.message });
     }
 })
