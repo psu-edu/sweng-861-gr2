@@ -7,7 +7,7 @@ function LoginRegister() {
   const [userData, setUserData] = useState({
     userName: '',
     password: '',
-    name: '', // Changed from 'Abby' to an empty string for user input
+    name: '',
     email: '',
     confirmPassword: '',
     userType: 'regular'
