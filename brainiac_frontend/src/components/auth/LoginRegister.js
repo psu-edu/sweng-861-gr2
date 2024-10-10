@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Card, CardContent, Typography, TextField, Button, Box, Link } from '@mui/material';
 import logo from '../../images/logo.png';
 import { createUser } from '../../services/user';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { useNavigate } from 'react-router-dom';
 
 function LoginRegister() {
   const [userData, setUserData] = useState({
@@ -18,22 +21,22 @@ function LoginRegister() {
     email: false,
     password: false,
     confirmPassword: false,
-    name: false // Added name error state
+    name: false
   });
 
   const [isLogin, setIsLogin] = useState(false);
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setUserData({ ...userData, [name]: value });
 
-    // Basic validation
     setErrors({
       ...errors,
       [name]: value.trim() === '' || 
              (name === 'email' && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)) ||
              (name === 'confirmPassword' && value !== userData.password) ||
-             (name === 'name' && value.trim() === '') // Validation for name
+             (name === 'name' && value.trim() === '')
     });
   };
 
@@ -46,7 +49,7 @@ function LoginRegister() {
       userData.email &&
       userData.password &&
       userData.confirmPassword &&
-      userData.name && // Ensure name is filled in
+      userData.name &&
       !Object.values(errors).some(error => error)
     );
   };
@@ -55,15 +58,14 @@ function LoginRegister() {
     if (isLogin) {
       // Handle login logic here
     } else {
-      const { confirmPassword, email, ...data } = userData; // Exclude confirmPassword
+      const { confirmPassword, email, ...data } = userData;
       createUser(data, 
         (data) => {
-          console.log('User created successfully:', data);
-          // Handle success (e.g., redirect to login page)
+          toast.success('User created successfully!');
+          navigate('/dashboard'); // Navigate to dashboard
         },
         (error) => {
-          console.error('Error creating user:', error);
-          // Handle error (e.g., show error message)
+          toast.error('Error creating user.');
         }
       );
     }
@@ -185,6 +187,7 @@ function LoginRegister() {
           </Typography>
         </CardContent>
       </Card>
+      <ToastContainer />
     </Box>
   );
 }
