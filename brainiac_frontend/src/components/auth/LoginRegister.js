@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Card, CardContent, Typography, TextField, Button, Box, Link } from '@mui/material';
 import logo from '../../images/logo.png';
+import { createUser } from '../../services/user';
 
 function LoginRegister() {
-  const [formData, setFormData] = useState({
+  const [userData, setUserData] = useState({
     userName: '',
     email: '',
     password: '',
@@ -21,28 +22,46 @@ function LoginRegister() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setUserData({ ...userData, [name]: value });
 
     // Basic validation
     setErrors({
       ...errors,
       [name]: value.trim() === '' || 
              (name === 'email' && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)) ||
-             (name === 'confirmPassword' && value !== formData.password)
+             (name === 'confirmPassword' && value !== userData.password)
     });
   };
 
   const isFormValid = () => {
     if (isLogin) {
-      return formData.userName && formData.password && !errors.userName && !errors.password;
+      return userData.userName && userData.password && !errors.userName && !errors.password;
     }
     return (
-      formData.userName &&
-      formData.email &&
-      formData.password &&
-      formData.confirmPassword &&
+      userData.userName &&
+      userData.email &&
+      userData.password &&
+      userData.confirmPassword &&
       !Object.values(errors).some(error => error)
     );
+  };
+
+  const handleSubmit = () => {
+    if (isLogin) {
+      // Handle login logic here
+    } else {
+      const { confirmPassword, ...data } = userData; // Exclude confirmPassword
+      createUser(data, 
+        (data) => {
+          console.log('User created successfully:', data);
+          // Handle success (e.g., redirect to login page)
+        },
+        (error) => {
+          console.error('Error creating user:', error);
+          // Handle error (e.g., show error message)
+        }
+      );
+    }
   };
 
   return (
@@ -68,7 +87,7 @@ function LoginRegister() {
             label="Username"
             margin="normal"
             name="userName"
-            value={formData.userName}
+            value={userData.userName}
             onChange={handleChange}
             error={errors.userName}
             helperText={errors.userName && "Username is required"}
@@ -81,7 +100,7 @@ function LoginRegister() {
               type="email"
               margin="normal"
               name="email"
-              value={formData.email}
+              value={userData.email}
               onChange={handleChange}
               error={errors.email}
               helperText={errors.email && "Enter a valid email"}
@@ -94,7 +113,7 @@ function LoginRegister() {
             type="password"
             margin="normal"
             name="password"
-            value={formData.password}
+            value={userData.password}
             onChange={handleChange}
             error={errors.password}
             helperText={errors.password && "Password is required"}
@@ -107,7 +126,7 @@ function LoginRegister() {
               type="password"
               margin="normal"
               name="confirmPassword"
-              value={formData.confirmPassword}
+              value={userData.confirmPassword}
               onChange={handleChange}
               error={errors.confirmPassword}
               helperText={errors.confirmPassword && "Passwords must match"}
@@ -120,6 +139,7 @@ function LoginRegister() {
             fullWidth
             sx={{ mt: 2, backgroundColor: '#2910BC', fontSize: 20, mb: 2 }}
             disabled={!isFormValid()}
+            onClick={handleSubmit}
           >
             {isLogin ? 'Login' : 'Register'}
           </Button>
