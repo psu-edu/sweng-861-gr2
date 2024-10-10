@@ -6,16 +6,19 @@ import { createUser } from '../../services/user';
 function LoginRegister() {
   const [userData, setUserData] = useState({
     userName: '',
-    email: '',
     password: '',
-    confirmPassword: ''
+    name: '', // Changed from 'Abby' to an empty string for user input
+    email: '',
+    confirmPassword: '',
+    userType: 'regular'
   });
 
   const [errors, setErrors] = useState({
     userName: false,
     email: false,
     password: false,
-    confirmPassword: false
+    confirmPassword: false,
+    name: false // Added name error state
   });
 
   const [isLogin, setIsLogin] = useState(false);
@@ -29,7 +32,8 @@ function LoginRegister() {
       ...errors,
       [name]: value.trim() === '' || 
              (name === 'email' && !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(value)) ||
-             (name === 'confirmPassword' && value !== userData.password)
+             (name === 'confirmPassword' && value !== userData.password) ||
+             (name === 'name' && value.trim() === '') // Validation for name
     });
   };
 
@@ -42,6 +46,7 @@ function LoginRegister() {
       userData.email &&
       userData.password &&
       userData.confirmPassword &&
+      userData.name && // Ensure name is filled in
       !Object.values(errors).some(error => error)
     );
   };
@@ -50,7 +55,7 @@ function LoginRegister() {
     if (isLogin) {
       // Handle login logic here
     } else {
-      const { confirmPassword, ...data } = userData; // Exclude confirmPassword
+      const { confirmPassword, email, ...data } = userData; // Exclude confirmPassword
       createUser(data, 
         (data) => {
           console.log('User created successfully:', data);
@@ -74,9 +79,9 @@ function LoginRegister() {
         mt: -8
       }}
     >
-      <Card sx={{ maxWidth: 600, p: 3 }}>
+      <Card sx={{ maxWidth: 600, p: 1 }}>
         <CardContent>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '70%', height: 'auto' }} />
           </Box>
           <Typography variant="h5" component="div" gutterBottom sx={{ color: '#2910BC', fontWeight: 'bold' }}>
@@ -94,18 +99,31 @@ function LoginRegister() {
             required
           />
           {!isLogin && (
-            <TextField
-              fullWidth
-              label="Email"
-              type="email"
-              margin="normal"
-              name="email"
-              value={userData.email}
-              onChange={handleChange}
-              error={errors.email}
-              helperText={errors.email && "Enter a valid email"}
-              required
-            />
+            <>
+              <TextField
+                fullWidth
+                label="Name"
+                margin="normal"
+                name="name"
+                value={userData.name}
+                onChange={handleChange}
+                error={errors.name}
+                helperText={errors.name && "Name is required"}
+                required
+              />
+              <TextField
+                fullWidth
+                label="Email"
+                type="email"
+                margin="normal"
+                name="email"
+                value={userData.email}
+                onChange={handleChange}
+                error={errors.email}
+                helperText={errors.email && "Enter a valid email"}
+                required
+              />
+            </>
           )}
           <TextField
             fullWidth
@@ -131,7 +149,7 @@ function LoginRegister() {
               error={errors.confirmPassword}
               helperText={errors.confirmPassword && "Passwords must match"}
               required
-              sx={{ mb: 3 }}
+              sx={{ mb: 2 }}
             />
           )}
           <Button
@@ -145,7 +163,7 @@ function LoginRegister() {
           </Button>
           {!isLogin && (
             <Typography sx={{ mt: 2 }}>
-                By creating an account you agree to our Terms of Service and Privacy Policy.
+              By creating an account you agree to our Terms of Service and Privacy Policy.
             </Typography>
           )}
           <Typography sx={{ mt: 2 }}>
