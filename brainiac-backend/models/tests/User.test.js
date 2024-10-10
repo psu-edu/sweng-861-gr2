@@ -4,7 +4,7 @@ const userData = require("./userData");
 require("dotenv").config();
 
 describe("Verify User Creation", () => {
-  const validUserData = userData.validUserData;
+  const validUserData = userData.validUserData1;
   beforeAll(async () => {
     await mongoose.connect(process.env.MONGO_DB);
   });
