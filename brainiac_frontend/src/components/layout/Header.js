@@ -1,5 +1,5 @@
 import React from 'react';
-import { AccountCircle, DarkMode, Help, LightbulbRounded, Notifications } from '@mui/icons-material';
+import { DarkMode, Help, LightbulbRounded, Notifications } from '@mui/icons-material';
 import { AppBar, IconButton, Toolbar, Typography, Box } from '@mui/material';
 
 function Header() {
@@ -23,7 +23,6 @@ function Header() {
             Brainiac
           </Typography>
         </Box>
-
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <IconButton disabled aria-label="Dark Mode" size="large" sx={{ ml: 1, svg: disabledStyle }}>
             <DarkMode />
