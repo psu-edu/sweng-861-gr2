@@ -85,7 +85,7 @@ router.post(
         return res.status(400).json({ error: "Category is required" });
       }
 
-      // Step 1: Get the news headlines based on category and country
+      //Get the news headlines based on category and country
       const headlines = await contentComp.getNewsHeadlines(
         category,
         country || "us"
@@ -94,14 +94,13 @@ router.post(
         return res.status(404).json({ error: "No headlines found" });
       }
 
-      // Step 2: Generate a quiz based on the headlines using Google Gemini
+      //Generate a quiz based on the headlines using Google Gemini
       const quiz = await contentComp.generateQuizFromHeadlines(headlines);
 
       if (!quiz) {
         return res.status(500).json({ error: "Failed to generate quiz" });
       }
 
-      // Step 3: Respond with the generated quiz
       res.status(200).json({ quiz: quiz });
     } catch (error) {
       logger.error(
