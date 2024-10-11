@@ -34,6 +34,7 @@ if (process.env.NODE_ENV !== 'production') {
     }));
 }
 
+// API Endpoints
 const router = express.Router();
 
 // Begin Quiz Endpoint
