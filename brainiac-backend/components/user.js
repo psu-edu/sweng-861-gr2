@@ -31,9 +31,9 @@ const getUser = async (req, res) => {
 //create new User
 
 const createUser = async (req, res) => {
-  const { username, password, name, userType } = req.body;
+  const { userName, password, name, userType } = req.body;
 
-  const sanitizedUsername = validator.escape(username).trim();
+  const sanitizedUsername = validator.escape(userName).trim();
   const sanitizedName = validator.escape(name).trim();
   const sanitizedType = validator.escape(userType).trim();
   try {
