@@ -54,9 +54,27 @@ function LoginRegister() {
     );
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (isLogin) {
-      // Handle login logic here
+      try {
+        const response = await fetch('/api/user/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: userData.username, password: userData.password }),
+          credentials: 'include' // Ensure cookies are sent
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          toast.success('Logged in successfully!');
+          navigate('/dashboard'); // Navigate to the dashboard
+        } else {
+          const errorData = await response.json();
+          toast.error(errorData.message || 'Login failed');
+        }
+      } catch (error) {
+        toast.error('An error occurred during login');
+      }
     } else {
       const { confirmPassword, email, ...data } = userData;
       createUser(data, 
