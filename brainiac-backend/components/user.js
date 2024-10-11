@@ -10,7 +10,7 @@ const saltRounds = 10;
 const logger = winston.createLogger({
   level: "info",
   format: winston.format.json(),
-  defaultMeta: { service: "content-api" },
+  defaultMeta: { service: "user-service" },
   transports: [
     new winston.transports.File({ filename: "error.log", level: "error" }),
 
