@@ -9,6 +9,8 @@ SWENG 861 - Group 2 Project
     NODE_ENV='development | production'
     SECRET_KEY='your secret phrase used for session handling'
     PORT=HostPortNum
+    // for testing locally:
+    FRONTEND_URL='http://localhost:3001'
     ```
  2) From the brainiac-backend directory run npm start to start the backend server.
 
