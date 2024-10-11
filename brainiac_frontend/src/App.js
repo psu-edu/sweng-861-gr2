@@ -1,17 +1,20 @@
-// App.js
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginRegister from './components/auth/LoginRegister';
-import Dashboard from './components/Dashboard';
+import Dashboard from './components/layout/Dashboard';
+import Header from './components/layout/Header';
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<LoginRegister />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-      </Routes>
-    </Router>
+    <div className="App">
+      <Header />
+      <Router>
+        <Routes>
+          <Route path="/" element={<LoginRegister />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Routes>
+      </Router>
+    </div>
   );
 }
 
