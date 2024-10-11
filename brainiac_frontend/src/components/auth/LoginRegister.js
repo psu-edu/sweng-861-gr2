@@ -78,10 +78,11 @@ function LoginRegister() {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
-        mt: -8
+        mt: -8,
+        px: 2 // Add padding to ensure centering on smaller screens
       }}
     >
-      <Card sx={{ maxWidth: 600, p: 1 }}>
+      <Card sx={{ maxWidth: 600, width: '100%', p: 1 }}> {/* Ensure the card takes full width available */}
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '70%', height: 'auto' }} />
