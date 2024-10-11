@@ -11,47 +11,73 @@ const contentRoute = require("./routes/content");
 const session = require("express-session");
 const passport = require("./passportConfig");
 
-const App = express();
+const winston = require("winston");
+const app = express();
+
+const logger = winston.createLogger({
+  level: "info",
+  format: winston.format.json(),
+  defaultMeta: { service: "content-api" },
+  transports: [
+    new winston.transports.File({ filename: "error.log", level: "error" }),
+
+    new winston.transports.File({ filename: "combined.log" }),
+  ],
+});
+
+if (process.env.NODE_ENV !== "production") {
+  logger.add(
+    new winston.transports.Console({
+      format: winston.format.simple(),
+    })
+  );
+}
 
 // Retain session, and load current session if it exists.
-App.use(
+app.use(
   session({
     secret: process.env.SECRET_KEY,
     resave: false,
     saveUninitialized: false,
+    cookie: { secure: false },
   })
 );
-App.use(passport.initialize());
-App.use(passport.session());
+app.use(passport.initialize());
+app.use(passport.session());
 
 //middleware
-App.use(
+app.use(
   cors({
     origin: process.env.FRONTEND_URL,
     methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
     credentials: true,
   })
 );
-App.use(express.json());
+app.use(express.json());
 
 //routes
-App.use("/api/proctor", proctorRoute);
-App.use("/api/user", userRoute);
-App.use("/api/content", contentRoute);
+app.use("/api/proctor", proctorRoute);
+app.use("/api/user", userRoute);
+app.use("/api/content", contentRoute);
 
 //listen to port after db is connected check
 mongoose
   .connect(process.env.MONGO_DB)
   .then(() => {
-    console.log("DB is connected");
-    App.listen(process.env.PORT, (error) => {
-      if (!error) {
-        console.log("Server is running on port " + process.env.PORT);
-      } else {
-        console.log("Error, server cannot start", error);
+    if (process.env.NODE_ENV != "test") {
+      logger.info("DB is connected");
+    }
+    app.listen(process.env.PORT, (error) => {
+      if (process.env.NODE_ENV != "test") {
+        if (!error) {
+          logger.info("Server is running on port " + process.env.PORT);
+        } else {
+          logger.error("Error, server cannot start", error);
+        }
       }
     });
   })
   .catch((error) => {
-    console.log("Error: Cannot connect to the database", error);
+    logger.error("Error: Cannot connect to the database", error);
   });
+module.exports = app;

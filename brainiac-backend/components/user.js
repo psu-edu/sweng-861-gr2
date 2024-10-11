@@ -3,8 +3,28 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
 const passport = require("../passportConfig");
+const winston = require("winston");
 
 const saltRounds = 10;
+
+const logger = winston.createLogger({
+  level: "info",
+  format: winston.format.json(),
+  defaultMeta: { service: "user-service" },
+  transports: [
+    new winston.transports.File({ filename: "error.log", level: "error" }),
+
+    new winston.transports.File({ filename: "combined.log" }),
+  ],
+});
+
+if (process.env.NODE_ENV !== "production") {
+  logger.add(
+    new winston.transports.Console({
+      format: winston.format.simple(),
+    })
+  );
+}
 
 //get all Users
 const getAllUsers = async (req, res) => {
@@ -35,7 +55,8 @@ const createUser = async (req, res) => {
 
   const sanitizedUsername = validator.escape(userName).trim();
   const sanitizedName = validator.escape(name).trim();
-  const sanitizedType = validator.escape(userType).trim();
+  const sanitizedUserType = validator.escape(userType).trim();
+
   try {
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
@@ -43,7 +64,7 @@ const createUser = async (req, res) => {
       username: sanitizedUsername,
       password: hashedPassword,
       name: sanitizedName,
-      userType: sanitizedType,
+      userType: sanitizedUserType,
     });
     res.status(200).json(newUser);
   } catch (error) {
@@ -54,9 +75,11 @@ const createUser = async (req, res) => {
 const authenticateLogin = (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) {
+      logger.error("Authentication error:", err);
       return res.status(500).json({ error: "Server error" });
     }
     if (!user) {
+      logger.warn("Login failed for user:", req.body.username);
       return res
         .status(401)
         .json({ error: info.message || "Invalid credentials" });
@@ -64,9 +87,10 @@ const authenticateLogin = (req, res, next) => {
 
     req.logIn(user, (loginErr) => {
       if (loginErr) {
+        logger.error("Login failed:", loginErr);
         return res.status(500).json({ error: "Login failed" });
       }
-
+      logger.info("User logged in:", user.username);
       return res.status(200).json({
         name: user.name,
         username: user.username,
@@ -81,6 +105,10 @@ const isAuthenticated = (req, res, next) => {
   if (req.isAuthenticated()) {
     return next(); // User is authenticated, proceed to the next middleware/route handler
   }
+  logger.warn(
+    "Authentication failed for user:",
+    req.user ? req.user.username : "Unknown"
+  );
   return res.status(401).json({ message: "User not authenticated" });
 };
 
@@ -89,13 +117,14 @@ const addFriend = async (req, res) => {
   const activeUser = req.user;
 
   try {
-    console.log("Received request to add friend:", { user, friend });
+    logger.info("Received request to add friend:", { user, friend });
 
     const userA = await User.findOne({ username: user });
     const userB = await User.findOne({ username: friend });
 
     // Check if both users exist
     if (!userA || !userB) {
+      logger.warn("One or both users do not exist:", { userA, userB });
       return res
         .status(404)
         .json({ message: "One or both users do not exist" });
@@ -106,7 +135,7 @@ const addFriend = async (req, res) => {
       activeUser.userType !== "admin" &&
       activeUser.username !== userA.username
     ) {
-      console.log("Permission denied for user:", activeUser.username);
+      logger.warn("Permission denied for user:", activeUser.username);
       return res.status(403).json({
         error: "You do not have the right privileges to add a friend",
       });
@@ -114,6 +143,7 @@ const addFriend = async (req, res) => {
 
     // Check if the user is trying to add themselves
     if (user === friend) {
+      logger.warn("User tried to add themselves as a friend:", user);
       return res
         .status(400)
         .json({ message: "Cannot add yourself to the friends list" });
@@ -121,6 +151,10 @@ const addFriend = async (req, res) => {
 
     // Check if the friend is already added
     if (userA.friendsList.includes(userB._id)) {
+      logger.warn("Friend is already added:", {
+        userA: userA.username,
+        userB: userB.username,
+      });
       return res.status(400).json({ message: "Friend is already added" });
     }
 
@@ -138,15 +172,21 @@ const addFriend = async (req, res) => {
     );
 
     if (updatedUserA && updatedUserB) {
+      logger.info("Friend added successfully for both users!", {
+        userA: updatedUserA.username,
+        userB: updatedUserB.username,
+      });
       return res.status(200).json({
         message: "Friend added successfully for both users!",
         userA_friendsList: updatedUserA.friendsList,
         userB_friendsList: updatedUserB.friendsList,
       });
     } else {
+      logger.warn("User not found during friend addition");
       return res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
+    logger.error("Error adding friend:", error);
     return res
       .status(500)
       .json({ message: "Error adding friend", error: error.message });
@@ -163,6 +203,7 @@ const removeFriend = async (req, res) => {
 
     // Check if both users exist
     if (!userA || !userB) {
+      logger.warn("One or both users do not exist:", { userA, userB });
       return res
         .status(404)
         .json({ message: "One or both users do not exist" });
@@ -173,13 +214,17 @@ const removeFriend = async (req, res) => {
       activeUser.userType !== "admin" &&
       activeUser.username !== userA.username
     ) {
-      console.log("Permission denied for user:", activeUser.username);
+      logger.warn("Permission denied for user:", activeUser.username);
       return res.status(403).json({
         error: "You do not have the right privileges to delete a friend",
       });
     }
     // Check if the user is trying to delete themselves
     if (user === friend) {
+      logger.warn(
+        "User tried to delete themselves from the friends list:",
+        user
+      );
       return res
         .status(400)
         .json({ message: "Cannot delete yourself from the friends list" });
@@ -187,6 +232,10 @@ const removeFriend = async (req, res) => {
 
     // Check if the friend is already added
     if (!userA.friendsList.includes(userB._id)) {
+      logger.warn("Friend is already deleted:", {
+        userA: userA.username,
+        userB: userB.username,
+      });
       return res.status(400).json({ message: "Friend is already deleted" });
     }
 
@@ -203,15 +252,21 @@ const removeFriend = async (req, res) => {
     );
 
     if (updatedUserA && updatedUserB) {
+      logger.info("Friend deleted successfully from both users!", {
+        userA: updatedUserA.username,
+        userB: updatedUserB.username,
+      });
       res.status(200).json({
         message: "Friend deleted successfully from both users!",
         userA_friendsList: updatedUserA.friendsList,
         userB_friendsList: updatedUserB.friendsList,
       });
     } else {
+      logger.warn("User not found during friend removal");
       res.status(404).json({ message: "User not found" });
     }
   } catch (error) {
+    logger.error("Error removing friend:", error);
     res.status(500).json({ message: "Error removing friend", error });
   }
 };
@@ -307,13 +362,13 @@ const logoutHandler = async (req, res) => {
       if (err) {
         return next(err);
       }
-      console.log(username + " logged out successfully");
+      logger.info(username + " logged out successfully");
       return res.status(200).json({
         message: `${username} logged out successfully`,
       });
     });
   } catch (error) {
-    console.error("Logout error:", error);
+    logger.error("Logout error:", error);
     return res.status(500).json({ error: "An error occurred during logout" });
   }
 };
