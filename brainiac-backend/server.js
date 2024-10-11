@@ -11,7 +11,27 @@ const contentRoute = require("./routes/content");
 const session = require("express-session");
 const passport = require("./passportConfig");
 
+const winston = require("winston");
 const app = express();
+
+const logger = winston.createLogger({
+  level: "info",
+  format: winston.format.json(),
+  defaultMeta: { service: "content-api" },
+  transports: [
+    new winston.transports.File({ filename: "error.log", level: "error" }),
+
+    new winston.transports.File({ filename: "combined.log" }),
+  ],
+});
+
+if (process.env.NODE_ENV !== "production") {
+  logger.add(
+    new winston.transports.Console({
+      format: winston.format.simple(),
+    })
+  );
+}
 
 // Retain session, and load current session if it exists.
 app.use(
@@ -45,19 +65,19 @@ mongoose
   .connect(process.env.MONGO_DB)
   .then(() => {
     if (process.env.NODE_ENV != "test") {
-      console.log("DB is connected");
+      logger.info("DB is connected");
     }
     app.listen(process.env.PORT, (error) => {
       if (process.env.NODE_ENV != "test") {
         if (!error) {
-          console.log("Server is running on port " + process.env.PORT);
+          logger.info("Server is running on port " + process.env.PORT);
         } else {
-          console.log("Error, server cannot start", error);
+          logger.error("Error, server cannot start", error);
         }
       }
     });
   })
   .catch((error) => {
-    console.log("Error: Cannot connect to the database", error);
+    logger.error("Error: Cannot connect to the database", error);
   });
 module.exports = app;
