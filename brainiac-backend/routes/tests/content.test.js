@@ -53,7 +53,6 @@ describe("Verify content API", () => {
 
     expect(aiQuiz).toHaveProperty("type");
   }, 10000);
-  ss;
 
   it("Should create an auto-generated quiz and delete it", async () => {
     const category = opentdb.Category.random();
