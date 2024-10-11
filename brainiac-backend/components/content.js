@@ -1,5 +1,6 @@
 require('dotenv').config();
 const Quiz = require('../models/Quiz');
+const ProctorState = require('../models/ProctorState');
 const opentdb = require('open-trivia-db');
 const axios = require('axios');
 const winston = require('winston');
@@ -107,6 +108,7 @@ const generateQuiz = async (date, category, numQues) => {
 // Create a custom quiz based on input
 const createQuiz = async (quizContents) => {
     logger.info('Creating a new custom quiz with input: ' + quizContents);
+    quizContents.date = new Date(quizContents.date)
     const quiz = new Quiz(quizContents);
     await quiz.save();
     logger.info('Created custom quiz: ' + quiz);
@@ -126,6 +128,9 @@ const deleteQuiz = async (id) => {
     logger.info('Deleting quiz id: ' + id);
     const quiz = await Quiz.findByIdAndDelete(id);
     logger.info('Successfully deleted quiz id: ' + id);
+    logger.info('Deleting all ProctorStates for quiz id: ' + id);
+    const proctor = await ProctorState.deleteMany({ quiz: id });
+    logger.info('Successfully deleted all ProctorStates for quiz id: ' + id);
     return quiz
 }
 

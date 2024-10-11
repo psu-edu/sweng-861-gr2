@@ -4,6 +4,9 @@ const proctorComp = require('../components/proctor');
 const ProctorState = require('../models/ProctorState');
 const User = require('../models/User');
 const Score = require('../models/Score');
+const Quiz = require('../models/Quiz');
+const winston = require('winston');
+
 
 // Setup logging
 const logger = winston.createLogger({
@@ -38,31 +41,72 @@ if (process.env.NODE_ENV !== 'production') {
 const router = express.Router();
 
 // Begin Quiz Endpoint
-router.get('/quiz', userComp.isAuthenticated, (req, res) => {
+router.get('/quiz', userComp.isAuthenticated, async (req, res) => {
     try {
         logger.info('API Endpoint Hit: Begin Quiz')
         // Check if there is a quiz for today
-        quiz = Quiz.find({date: new Date()});
-        if (!quiz) return res.status(404).json({ error: 'There is no quiz available for today' });
-
-        // Begin Quiz
-        var proctor = proctorComp.beginQuiz(req.user, quiz);
-        if (!proctor) {
-            logger.debug('Could not find or create ProctorState');
-            return res.status(500).json({ error: 'Could not find or create ProctorState' });
+        const quiz = await proctorComp.getTodaysQuiz()
+        console.log(quiz)
+        if (!quiz) {
+            logger.warn('Could not find a quiz for todays date')
+            return res.status(404).json({ error: 'There is no quiz available for today' });
         }
 
+        // Begin Quiz
+        var proctor = await proctorComp.beginQuiz(req.user._id, quiz._id);
+        if (!proctor) {
+            logger.error('Could not find or create ProctorState');
+            return res.status(500).json({ error: 'Failed to find or create a ProctorState' });
+        }
+        console.log(proctor);
+        await proctor.populate('quiz');
+        logger.info('Returning quiz info to ' + req.user.username)
         res.status(200).json({
             quiz: {
                 _id: proctor.quiz._id,
                 date: proctor.quiz.date,
                 category: proctor.quiz.category,
-                numQues: proctor.quiz.questions.length()
+                numQues: proctor.quiz.questions.length
             }
         })
     } catch (error) {
-        logger.debug('Internal error encountered while processing Begin Quiz endpoint:' + error.message)
-        res.status(500)({ error: error.message })
+        logger.error('Internal error encountered while processing Begin Quiz endpoint:' + error.message)
+        res.status(500).json({ error: error.message })
+    }
+});
+
+router.get('/question', userComp.isAuthenticated, async (req, res) => {
+    try {
+        logger.info('API Endpoint Hit: Request Question')
+        // Check if there is a quiz for today
+        const quiz = await proctorComp.getTodaysQuiz()
+        if (!quiz) {
+            logger.warn('Could not find a quiz for todays date')
+            return res.status(404).json({ error: 'There is no quiz available for today' });
+        }
+
+        // See if a proctor state exists for this user today
+        var proctor = await ProctorState.findOne({ user: req.user._id, quiz: quiz._id });
+        if (!proctor) {
+            logger.warn('User has not started a quiz today')
+            return res.status(400).json({ error: 'User has not started a quiz today' });
+        }
+
+        // get current question
+        var { proctor, question } = await proctorComp.getQuestion(proctor);
+        console.log(proctor)
+        console.log(question)
+        if (!question) {
+            logger.error('Could not find question');
+            return res.status(500).json({ error: 'Could not find question' });
+        }
+
+        // return the question to the requester 
+        res.status(200).json({ question });
+
+    } catch (error) {
+        logger.error('Internal error encountered while processing Request Question endpoint:' + error.message)
+        res.status(500).json({ error: error.message })
     }
 
 })

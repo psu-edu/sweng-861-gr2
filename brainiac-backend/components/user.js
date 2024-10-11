@@ -302,6 +302,8 @@ const deleteUser = async (req, res) => {
     );
 
     const deletedUser = await User.findByIdAndDelete(id);
+    // remove any proctorStates associated with the deleted user
+    await ProctorState.deleteMany({ user: id });
 
     res.status(200).json({
       message: "User removed successfully",
