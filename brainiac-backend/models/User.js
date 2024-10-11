@@ -17,7 +17,12 @@ const userSchema = new Schema(
       type: String,
       required: true,
     },
-    userType: { type: String, enum: ["regular", "admin"], required: true },
+    userType: {
+      type: String,
+      enum: ["regular", "admin"],
+      default: "regular", // Default to "regular"
+      required: false, // Not required
+    },
     friendsList: [
       {
         type: Schema.Types.ObjectId,
@@ -27,6 +32,7 @@ const userSchema = new Schema(
   },
   { timestamps: true }
 );
+
 userSchema.methods.comparePassword = async function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password); // Compare the password
 };
