@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, Typography, TextField, Button, Box, Link } from '@mui/material';
 import logo from '../../images/logo.png';
-import { createUser } from '../../services/user';
+import { createUser, loginUser } from '../../services/user';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function LoginRegister() {
   const [userData, setUserData] = useState({
@@ -26,6 +26,20 @@ function LoginRegister() {
 
   const [isLogin, setIsLogin] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const unblock = navigate.block((tx) => {
+      if (window.confirm("Are you sure you want to leave this page?")) {
+        unblock();
+        tx.retry();
+      }
+    });
+
+    return () => {
+      unblock();
+    };
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -54,33 +68,24 @@ function LoginRegister() {
     );
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (isLogin) {
-      try {
-        const response = await fetch('/api/user/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: userData.username, password: userData.password }),
-          credentials: 'include' // Ensure cookies are sent
-        });
-
-        if (response.ok) {
-          const data = await response.json();
+      loginUser(
+        { username: userData.username, password: userData.password },
+        (data) => {
           toast.success('Logged in successfully!');
-          navigate('/dashboard'); // Navigate to the dashboard
-        } else {
-          const errorData = await response.json();
-          toast.error(errorData.message || 'Login failed');
+          navigate('/dashboard');
+        },
+        (error) => {
+          toast.error(error.response?.data?.message || 'Login failed');
         }
-      } catch (error) {
-        toast.error('An error occurred during login');
-      }
+      );
     } else {
       const { confirmPassword, email, ...data } = userData;
       createUser(data, 
         (data) => {
           toast.success('User created successfully!');
-          navigate('/dashboard'); // Navigate to dashboard
+          navigate('/dashboard');
         },
         (error) => {
           toast.error('Error creating user.');
@@ -97,10 +102,10 @@ function LoginRegister() {
         alignItems: 'center',
         minHeight: '100vh',
         mt: -8,
-        px: 2 // Add padding to ensure centering on smaller screens
+        px: 2
       }}
     >
-      <Card sx={{ maxWidth: 600, width: '100%', p: 1 }}> {/* Ensure the card takes full width available */}
+      <Card sx={{ maxWidth: 600, width: '100%', p: 1 }}>
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '70%', height: 'auto' }} />
@@ -112,7 +117,7 @@ function LoginRegister() {
             sx={{
               color: '#2910BC',
               fontWeight: 'bold',
-              textAlign: 'center' // Center-align the text
+              textAlign: 'center'
             }}
           >
             {isLogin ? 'Login' : 'Create an Account'}
