@@ -47,6 +47,7 @@ const beginQuiz = async (user, quiz) => {
         })
         await proctor.save()
     }
+    proctor = await proctor.populate('quiz').exec();
     return proctor
 }
 

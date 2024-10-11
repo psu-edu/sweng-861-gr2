@@ -38,16 +38,32 @@ const router = express.Router();
 
 // Begin Quiz Endpoint
 router.get('/quiz', userComp.isAuthenticated, (req, res) => {
-    // Check if there is a quiz for today
-    quiz = Quiz.find({date: new Date()});
-    if (!quiz) return res.status(404).json({ error: 'There is no quiz available for today' });
+    try {
+        logger.info('API Endpoint Hit: Begin Quiz')
+        // Check if there is a quiz for today
+        quiz = Quiz.find({date: new Date()});
+        if (!quiz) return res.status(404).json({ error: 'There is no quiz available for today' });
 
-    // Begin Quiz
-    var proctor = proctorComp.beginQuiz(req.user, quiz);
-    if (!proctor) {
-        
-        return res.status(500).json({ error: 'Could not find or create ProctorState' });
+        // Begin Quiz
+        var proctor = proctorComp.beginQuiz(req.user, quiz);
+        if (!proctor) {
+            logger.debug('Could not find or create ProctorState');
+            return res.status(500).json({ error: 'Could not find or create ProctorState' });
+        }
+
+        res.status(200).json({
+            quiz: {
+                _id: proctor.quiz._id,
+                date: proctor.quiz.date,
+                category: proctor.quiz.category,
+                numQues: proctor.quiz.questions.length()
+            }
+        })
+    } catch (error) {
+        logger.debug('Internal error encountered while processing Begin Quiz endpoint:' + error.message)
+        res.status(500)({ error: error.message })
     }
+
 })
 
 module.exports = router;
