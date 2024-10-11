@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const Schema = mongoose.Schema;
 
-mongoose.connect(process.env.MONGO_DB);
+//mongoose.connect(process.env.MONGO_DB);
 
 const userSchema = new Schema(
   {

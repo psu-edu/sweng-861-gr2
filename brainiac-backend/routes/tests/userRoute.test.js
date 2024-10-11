@@ -136,7 +136,7 @@ describe("Verify User Routes", () => {
     const patchResponse = await request
       .patch(`/api/user/${patchId}`)
       .send({
-        username: "test1",
+        username: "test4",
         password: "Testing1!",
         name: "test",
         userType: "admin",
@@ -145,7 +145,7 @@ describe("Verify User Routes", () => {
 
     expect(patchResponse.statusCode).toBe(200);
     expect(patchResponse.body).toMatchObject({
-      username: "test1",
+      username: "test4",
       name: "test",
       userType: "admin",
     });

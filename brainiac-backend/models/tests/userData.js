@@ -1,21 +1,21 @@
 //variables for user tests
 const validUserData1 = {
-  username: "joec12",
-  password: "Password1!",
+  username: "test1",
+  password: "1234!",
   name: "Joe",
   userType: "admin",
 };
 
 const validUserData2 = {
-  username: "bob12",
-  password: "Password2!",
+  username: "test2",
+  password: "1234!",
   name: "Bob",
   userType: "admin",
 };
 
 const validUserData3 = {
-  username: "bill3",
-  password: "Password3!",
+  username: "test3",
+  password: "1234!",
   name: "Bill",
   userType: "admin",
 };
