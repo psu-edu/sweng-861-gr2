@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 
 function LoginRegister() {
   const [userData, setUserData] = useState({
-    userName: '',
+    username: '',
     password: '',
     name: '',
     email: '',
@@ -17,7 +17,7 @@ function LoginRegister() {
   });
 
   const [errors, setErrors] = useState({
-    userName: false,
+    username: false,
     email: false,
     password: false,
     confirmPassword: false,
@@ -42,10 +42,10 @@ function LoginRegister() {
 
   const isFormValid = () => {
     if (isLogin) {
-      return userData.userName && userData.password && !errors.userName && !errors.password;
+      return userData.username && userData.password && !errors.username && !errors.password;
     }
     return (
-      userData.userName &&
+      userData.username &&
       userData.email &&
       userData.password &&
       userData.confirmPassword &&
@@ -87,18 +87,27 @@ function LoginRegister() {
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '70%', height: 'auto' }} />
           </Box>
-          <Typography variant="h5" component="div" gutterBottom sx={{ color: '#2910BC', fontWeight: 'bold' }}>
+          <Typography
+            variant="h5"
+            component="div"
+            gutterBottom
+            sx={{
+              color: '#2910BC',
+              fontWeight: 'bold',
+              textAlign: 'center' // Center-align the text
+            }}
+          >
             {isLogin ? 'Login' : 'Create an Account'}
           </Typography>
           <TextField
             fullWidth
             label="Username"
             margin="normal"
-            name="userName"
-            value={userData.userName}
+            name="username"
+            value={userData.username}
             onChange={handleChange}
-            error={errors.userName}
-            helperText={errors.userName && "Username is required"}
+            error={errors.username}
+            helperText={errors.username && "Username is required"}
             required
           />
           {!isLogin && (
@@ -165,11 +174,11 @@ function LoginRegister() {
             {isLogin ? 'Login' : 'Register'}
           </Button>
           {!isLogin && (
-            <Typography sx={{ mt: 2 }}>
+            <Typography sx={{ mt: 2, textAlign: 'center' }}>
               By creating an account you agree to our Terms of Service and Privacy Policy.
             </Typography>
           )}
-          <Typography sx={{ mt: 2 }}>
+          <Typography sx={{ mt: 2, textAlign: 'center' }}>
             {isLogin ? (
               <>
                 Don't have an account?{' '}
