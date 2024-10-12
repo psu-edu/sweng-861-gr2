@@ -5,6 +5,7 @@ import { createUser, loginUser } from '../../services/user';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '../util/UserContext';
 
 function LoginRegister() {
   const [userData, setUserData] = useState({
@@ -25,6 +26,7 @@ function LoginRegister() {
   });
 
   const [isLogin, setIsLogin] = useState(false);
+  const { setUser } = useUser(); // Access the user context
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -59,6 +61,7 @@ function LoginRegister() {
       loginUser(
         { username: userData.username, password: userData.password },
         (data) => {
+          setUser(data); // Set the user context
           toast.success('Logged in successfully!');
           navigate('/dashboard');
         },
@@ -70,6 +73,7 @@ function LoginRegister() {
       const { confirmPassword, email, ...data } = userData;
       createUser(data, 
         (data) => {
+          setUser(data); // Set the user context
           toast.success('User created successfully!');
           navigate('/dashboard');
         },

@@ -1,8 +1,39 @@
-import React from 'react';
-import { DarkMode, Help, LightbulbRounded, Notifications } from '@mui/icons-material';
-import { AppBar, IconButton, Toolbar, Typography, Box } from '@mui/material';
+import React, { useState } from 'react';
+import { DarkMode, Help, LightbulbRounded, Notifications, AccountCircle } from '@mui/icons-material';
+import { AppBar, IconButton, Toolbar, Typography, Box, Menu, MenuItem } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { logoutUser } from '../../services/user';
+import { useUser } from '../util/UserContext';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 function Header() {
+  const navigate = useNavigate();
+  const [anchorEl, setAnchorEl] = useState(null);
+  const { setUser } = useUser(); // Access the user context
+
+  const handleMenuClick = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleLogout = () => {
+    logoutUser( 
+      (data) => {
+        navigate('/');
+        handleClose();
+        setUser(); // Set the user context
+        toast.success('User logged out successfully!');
+      },
+      (error) => {
+        toast.error('Error logging out user.');
+      }
+    );
+  };
+
   const disabledStyle = {
     opacity: 0.8,
     color: '#FFFFFF'
@@ -33,6 +64,21 @@ function Header() {
           <IconButton disabled aria-label="Notifications" size="large" sx={{ svg: disabledStyle }}>
             <Notifications />
           </IconButton>
+          <IconButton
+            aria-label="User Profile"
+            onClick={handleMenuClick}
+            size="large"
+            sx={{ ml: 1, color: '#FFFFFF' }}
+          >
+            <AccountCircle />
+          </IconButton>
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={handleClose}
+          >
+            <MenuItem onClick={handleLogout}>Logout</MenuItem>
+          </Menu>
         </Box>
       </Toolbar>
     </AppBar>
