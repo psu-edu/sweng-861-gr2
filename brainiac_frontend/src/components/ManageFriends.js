@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField } from '@mui/material';
+import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { getAllUsers, addFriend, removeFriend } from '../services/user';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
+import { toast } from 'react-toastify';
 
 function ManageFriends() {
   const { user } = useUser();
   const [friends, setFriends] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
   const [newFriend, setNewFriend] = useState('');
+  const [openDialog, setOpenDialog] = useState(false);
+  const [friendToRemove, setFriendToRemove] = useState('');
 
   useEffect(() => {
-    // Fetch user's friends
     setFriends(user.friendsList || []);
 
-    // Fetch all users
     getAllUsers(
-      (data) => setAllUsers(data),
+      (data) => setAllUsers(data.filter(u => u.username !== user.username)),
       (error) => console.error(error)
     );
   }, [user]);
@@ -29,20 +30,39 @@ function ManageFriends() {
         () => {
           setFriends([...friends, newFriend]);
           setNewFriend('');
+          toast.success('Friend added successfully!');
         },
-        (error) => console.error(error)
+        (error) => {
+          console.error(error);
+          toast.error('Failed to add friend.');
+        }
       );
     }
   };
 
-  const handleRemoveFriend = (friend) => {
+  const handleRemoveFriend = () => {
     removeFriend(
-      { user: user.username, friend },
+      { user: user.username, friend: friendToRemove },
       () => {
-        setFriends(friends.filter((f) => f !== friend));
+        setFriends(friends.filter((f) => f !== friendToRemove));
+        setOpenDialog(false);
+        toast.success('Friend removed successfully!');
       },
-      (error) => console.error(error)
+      (error) => {
+        console.error(error);
+        toast.error('Failed to remove friend.');
+      }
     );
+  };
+
+  const openConfirmDialog = (friend) => {
+    setFriendToRemove(friend);
+    setOpenDialog(true);
+  };
+
+  const closeConfirmDialog = () => {
+    setOpenDialog(false);
+    setFriendToRemove('');
   };
 
   return (
@@ -70,7 +90,7 @@ function ManageFriends() {
             {friends.map((friend, index) => (
               <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                 <ListItemText primary={friend} />
-                <Button variant="outlined" color="error" onClick={() => handleRemoveFriend(friend)}>
+                <Button variant="outlined" color="error" onClick={() => openConfirmDialog(friend)}>
                   Remove
                 </Button>
               </ListItem>
@@ -78,6 +98,23 @@ function ManageFriends() {
           </List>
         </Box>
       </Box>
+
+      <Dialog open={openDialog} onClose={closeConfirmDialog}>
+        <DialogTitle>Confirm Removal</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to remove {friendToRemove} from your friends list?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeConfirmDialog} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleRemoveFriend} color="error">
+            Remove
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }
