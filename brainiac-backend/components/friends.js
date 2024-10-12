@@ -59,8 +59,21 @@ const declineFriendRequest = async (req, res) => {
   }
 };
 
+// Get pending friend requests
+const getPendingRequests = async (req, res) => {
+  const { userId } = req.params;
+
+  try {
+    const requests = await FriendRequest.find({ recipient: userId, status: 'pending' }).populate('requester', 'username');
+    res.status(200).json(requests);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching pending requests', error });
+  }
+};
+
 module.exports = {
   sendFriendRequest,
   acceptFriendRequest,
   declineFriendRequest,
+  getPendingRequests
 };

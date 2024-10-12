@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { getAllUsers, removeFriend } from '../services/user';
-import { acceptFriendRequest, declineFriendRequest, sendFriendRequest } from '../services/friends';
+import { acceptFriendRequest, declineFriendRequest, sendFriendRequest, getPendingRequests } from '../services/friends';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
 import { toast, ToastContainer } from 'react-toastify';
@@ -33,8 +33,15 @@ function ManageFriends() {
     );
 
     // Fetch pending friend requests
-    // Replace with actual API call to get pending requests
-    setPendingRequests(user.pendingRequests || []);
+    getPendingRequests(
+      user._id,
+      (data) => {
+        setPendingRequests(data);
+      },
+      (error) => {
+        console.error('Error fetching pending requests:', error);
+      }
+    );
   }, [user]);
 
   const handleSendFriendRequest = () => {
@@ -156,7 +163,7 @@ function ManageFriends() {
               <List>
                 {pendingRequests.map((request, index) => (
                   <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <ListItemText primary={request.requesterName} />
+                    <ListItemText primary={request.requester.username} />
                     <Box>
                       <Button variant="outlined" color="primary" onClick={() => handleAcceptRequest(request._id)}>
                         Accept

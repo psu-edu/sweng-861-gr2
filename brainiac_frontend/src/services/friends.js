@@ -33,8 +33,20 @@ const declineFriendRequest = (data, handleSuccess, handleError) => {
     });
 };
 
+const getPendingRequests = (userId, handleSuccess, handleError) => {
+  axios
+    .get(`http://localhost:4008/api/friends/pending/${userId}`, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
 export {
   sendFriendRequest,
   acceptFriendRequest,
   declineFriendRequest,
+  getPendingRequests
 };
