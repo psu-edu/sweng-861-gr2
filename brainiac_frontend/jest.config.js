@@ -1,4 +1,8 @@
 module.exports = {
-  testEnvironment: 'node',
-  verbose: true,
-}
+  transform: {
+    '^.+\\.jsx?$': 'babel-jest',
+  },
+  transformIgnorePatterns: [
+    '/node_modules/(?!axios)/', // Allow axios to be transformed
+  ],
+};

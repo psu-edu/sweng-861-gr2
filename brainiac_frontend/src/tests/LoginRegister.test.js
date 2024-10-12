@@ -1,17 +1,25 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import LoginRegister from '../components/auth/LoginRegister';
-import { createUser } from '../services/user';
+import { createUser, loginUser } from '../services/user';
+import { UserProvider } from '../components/util/UserContext';
+import { MemoryRouter } from 'react-router-dom';
 
-// Mock the createUser function
+// Mock the createUser and loginUser functions
 jest.mock('../services/user', () => ({
   createUser: jest.fn(),
+  loginUser: jest.fn(),
 }));
 
 describe('LoginRegister Component', () => {
   beforeEach(() => {
-    // eslint-disable-next-line testing-library/no-render-in-setup
-    render(<LoginRegister />);
+    render(
+      <MemoryRouter>
+        <UserProvider>
+          <LoginRegister />
+        </UserProvider>
+      </MemoryRouter>
+    );
   });
 
   test('renders login/register form correctly', () => {
@@ -50,7 +58,31 @@ describe('LoginRegister Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /register/i }));
 
     expect(createUser).toHaveBeenCalledWith(
-      { userName: 'avwchapman', name: 'Abby', password: 'Test123!', userType: "regular" },
+      { username: 'avwchapman', name: 'Abby', password: 'Test123!', userType: "regular" },
+      expect.any(Function),
+      expect.any(Function)
+    );
+  });
+
+  test('switches to login form and logs in correctly', () => {
+    fireEvent.click(screen.getByText(/login here/i));
+  
+    // Use getByRole to target the button specifically
+    const loginButton = screen.getByRole('button', { name: /login/i });
+  
+    expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+  
+    const usernameInput = screen.getByLabelText(/username/i);
+    const passwordInput = screen.getByLabelText(/password/i);
+  
+    fireEvent.change(usernameInput, { target: { value: 'avwchapman' } });
+    fireEvent.change(passwordInput, { target: { value: 'Test123!' } });
+  
+    fireEvent.click(loginButton);
+  
+    expect(loginUser).toHaveBeenCalledWith(
+      { username: 'avwchapman', password: 'Test123!' },
       expect.any(Function),
       expect.any(Function)
     );
