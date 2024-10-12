@@ -4,6 +4,7 @@ import LoginRegister from './components/auth/LoginRegister';
 import Dashboard from './components/layout/Dashboard';
 import Header from './components/layout/Header';
 import { UserProvider } from './components/util/UserContext';
+import ManageFriends from './components/ManageFriends';
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LoginRegister />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/manage-friends" element={<ManageFriends />} />
         </Routes>
       </UserProvider>
     </Router>
