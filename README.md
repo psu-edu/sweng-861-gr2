@@ -335,6 +335,38 @@ Sample Response:
 }
 ```
 
+<a id="generate-quiz-from-headlines"></a>
+
+### Generate a Quiz from a random Headline
+
+Description: Allows the generation of a question in JSON format, obtained through a prompt to Google's Gemini AI tool. NewsAPI is used to generate the headline.
+
+Caveats:
+
+- You can use the npm packages newsapi and @google-ai/generativelanguage to get the headlines and use the AI tool, respectively.
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
+```javascript
+axios.post("/api/content/quiz/generateAIQuestion");
+```
+
+Sample Response
+
+```json
+{
+  "question": {
+    "type": "boolean",
+    "difficulty": "easy",
+    "category": "Space & Astronomy",
+    "question": "A solar storm can create the opportunity to see the Northern Lights.",
+    "answers": ["True", "False"],
+    "solution": "True"
+  }
+}
+```
+
 <a id="update-quiz"></a>
 
 ### Update an Existing Quiz
