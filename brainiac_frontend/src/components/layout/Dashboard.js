@@ -46,7 +46,7 @@ function Dashboard() {
         }}
       >
         <Box sx={{ textAlign: 'center', py: 2 }}>
-          <Avatar sx={{ bgcolor: '#1A0F3B', width: 60, height: 60, mx: 'auto' }}>
+          <Avatar alt="User Avatar" sx={{ bgcolor: '#1A0F3B', width: 60, height: 60, mx: 'auto' }}>
             <AccountCircle sx={{ fontSize: 40 }} />
           </Avatar>
           <Typography variant="h6" sx={{ mt: 1, fontWeight: 'bold', color: '#1A0F3B' }}>
