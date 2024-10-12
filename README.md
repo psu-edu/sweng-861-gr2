@@ -21,6 +21,20 @@ SWENG 861 - Group 2 Project
 
 # Backend API Documentation
 
+STEPS TO OBTAIN GOOGLE GEMINI API KEY:
+
+1. Go to console.cloud.google.com
+2. Sign in, and create a new project. (Projects should be seen in top left drop down)
+3. Under Quick Acess, select APIs & Services
+4. Click Enable APIs and Services at the top
+5. Search for "Gemini API" and click on result.
+6. Enable the API.
+7. Return to the APIs and Services Page
+8. Select "Credentials" on the left
+9. Click "Create Credentials" on the top.
+10. Select API KEY. This will generate an API Key for Gemini.
+11. Put API key in your .env file
+
 API Endpoint descriptions
 
 **API Endpoints:**
