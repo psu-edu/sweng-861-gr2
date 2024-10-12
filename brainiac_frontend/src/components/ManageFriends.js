@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, List, ListItem, ListItemText, Button, TextField, Divider } from '@mui/material';
+import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { getAllUsers, addFriend, removeFriend } from '../services/user';
 import Header from './layout/Header'; 
@@ -48,23 +48,24 @@ function ManageFriends() {
   return (
     <Box sx={{ display: 'flex' }}>
       <SideDrawer />
-      <Box sx={{ flexGrow: 1 }}>
+      <Box sx={{ flexGrow: 1, mt: 8 }}>
         <Header />
         <Box sx={{ p: 3 }}>
-          <Typography variant="h4" sx={{ mb: 2 }}>
+          <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold', color: '#1A0F3B' }}>
             Manage Friends
           </Typography>
-          <TextField
-            label="Add New Friend"
+          <Autocomplete
+            options={allUsers.map((user) => user.username)}
             value={newFriend}
-            onChange={(e) => setNewFriend(e.target.value)}
+            onChange={(event, newValue) => setNewFriend(newValue)}
+            renderInput={(params) => <TextField {...params} label="Add New Friend" />}
             sx={{ mb: 2, width: '100%' }}
           />
-          <Button variant="contained" onClick={handleAddFriend} sx={{ mb: 2 }}>
+          <Button variant="contained" onClick={handleAddFriend} sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}>
             Add Friend
           </Button>
           <Divider sx={{ mb: 2 }} />
-          <Typography variant="h6">Current Friends</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Current Friends</Typography>
           <List>
             {friends.map((friend, index) => (
               <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
