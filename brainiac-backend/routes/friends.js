@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { sendFriendRequest, acceptFriendRequest, declineFriendRequest, getPendingRequests } = require('../components/friendController');
+const { sendFriendRequest, acceptFriendRequest, declineFriendRequest, getPendingRequests } = require('../components/friends');
 
 router.post('/request', sendFriendRequest);
 router.post('/accept', acceptFriendRequest);
