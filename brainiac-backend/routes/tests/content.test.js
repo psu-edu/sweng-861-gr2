@@ -59,6 +59,11 @@ describe('Verify content API', () => {
         expect(response3.status).toBe(204);
     });
 
+    it("Should fetch a headline and create an AI generated quiz", async () => {
+        const aiQuiz = await api.post("/content/quiz/generateAIQuestion");
+        expect(aiQuiz).toHaveProperty("type");
+    }, 10000);
+  
     it('Should create an auto-generated quiz and delete it', async () => {
         const response = await api.post('/content/quiz/generate')
             .send({
