@@ -16,10 +16,8 @@ function ManageFriends() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch user's friends
     setFriends(user.friendsList || []);
 
-    // Fetch all users
     getAllUsers(
       (data) => {
         setAllUsers(data.filter(u => u.username !== user.username));
@@ -122,7 +120,7 @@ function ManageFriends() {
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeConfirmDialog} color="primary">
+          <Button onClick={closeConfirmDialog} sx={{ color: '#1A0F3B', '&:hover': { backgroundColor: '#f0f0f0' } }}>
             Cancel
           </Button>
           <Button onClick={handleRemoveFriend} color="error">
