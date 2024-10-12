@@ -1,21 +1,17 @@
-// Dashboard.js
 import React from 'react';
 import { Typography, Box } from '@mui/material';
-import { useUser } from '../util/UserContext';
+import SideDrawer from '../util/SideDrawer';
 
 function Dashboard() {
-  const { user } = useUser();
-
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4" component="h1">
-        Daily Quiz
-      </Typography>
-      {user && (
-        <Typography variant="h6">
-          Welcome, {user.name}!
+    <Box sx={{ display: 'flex' }}>
+      <SideDrawer />
+      <Box sx={{ flexGrow: 1, p: 3, mt: 8 }}>
+        <Typography variant="h4" component="h1" sx={{ mb: 2, fontWeight: 'bold', color: '#1A0F3B' }}>
+          Daily Quiz
         </Typography>
-      )}
+        {/* Main content goes here */}
+      </Box>
     </Box>
   );
 }

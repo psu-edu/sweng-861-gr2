@@ -1,0 +1,154 @@
+import React, { useState, useEffect } from 'react';
+import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
+import { useUser } from '../components/util/UserContext';
+import { getAllUsers, addFriend, removeFriend } from '../services/user';
+import Header from './layout/Header'; 
+import SideDrawer from './util/SideDrawer';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+function ManageFriends() {
+  const { user } = useUser();
+  const [friends, setFriends] = useState([]);
+  const [allUsers, setAllUsers] = useState([]);
+  const [newFriend, setNewFriend] = useState('');
+  const [openDialog, setOpenDialog] = useState(false);
+  const [friendToRemove, setFriendToRemove] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setFriends(user.friendsList || []);
+
+    getAllUsers(
+      (data) => {
+        setAllUsers(data.filter(u => u.username !== user.username));
+        setLoading(false);
+      },
+      (error) => {
+        console.error(error);
+        setLoading(false);
+      }
+    );
+  }, [user]);
+
+  const handleAddFriend = () => {
+    if (newFriend) {
+      addFriend(
+        { user: user.username, friend: newFriend },
+        () => {
+          setFriends([...friends, newFriend]);
+          setNewFriend('');
+          toast.success('Friend added successfully!');
+        },
+        (error) => {
+          console.error(error);
+          toast.error('Failed to add friend.');
+        }
+      );
+    }
+  };
+
+  const handleRemoveFriend = () => {
+    removeFriend(
+      { user: user.username, friend: friendToRemove },
+      () => {
+        setFriends(friends.filter((f) => f !== friendToRemove));
+        setOpenDialog(false);
+        toast.success('Friend removed successfully!');
+      },
+      (error) => {
+        console.error(error);
+        toast.error('Failed to remove friend.');
+      }
+    );
+  };
+
+  const openConfirmDialog = (friend) => {
+    setFriendToRemove(friend);
+    setOpenDialog(true);
+  };
+
+  const closeConfirmDialog = () => {
+    setOpenDialog(false);
+    setFriendToRemove('');
+  };
+
+  return (
+    <Box sx={{ display: 'flex' }}>
+      <SideDrawer />
+      <Box sx={{ flexGrow: 1, mt: 8 }}>
+        <Header />
+        <Box sx={{ p: 3 }}>
+          <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold', color: '#1A0F3B' }}>
+            Manage Friends
+          </Typography>
+          {loading ? (
+            <CircularProgress />
+          ) : (
+            <>
+              <Autocomplete
+                options={allUsers.map((user) => user.username)}
+                value={newFriend}
+                onChange={(event, newValue) => setNewFriend(newValue)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Add New Friend"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleAddFriend();
+                      }
+                    }}
+                  />
+                )}
+                sx={{ mb: 2, width: '100%' }}
+              />
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  variant="contained"
+                  onClick={handleAddFriend}
+                  sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}
+                >
+                  Add Friend
+                </Button>
+              </Box>
+              <Divider sx={{ mb: 2 }} />
+              <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Current Friends</Typography>
+              <List>
+                {friends.map((friend, index) => (
+                  <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <ListItemText primary={friend} />
+                    <Button variant="outlined" color="error" onClick={() => openConfirmDialog(friend)}>
+                      Remove
+                    </Button>
+                  </ListItem>
+                ))}
+              </List>
+            </>
+          )}
+        </Box>
+      </Box>
+
+      <Dialog open={openDialog} onClose={closeConfirmDialog}>
+        <DialogTitle>Confirm Removal</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to remove {friendToRemove} from your friends list?
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeConfirmDialog} sx={{ color: '#1A0F3B', '&:hover': { backgroundColor: '#f0f0f0' } }}>
+            Cancel
+          </Button>
+          <Button onClick={handleRemoveFriend} color="error" onKeyDown={(e) => e.key === 'Enter' && handleRemoveFriend()}>
+            Remove
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <ToastContainer />
+    </Box>
+  );
+}
+
+export default ManageFriends;

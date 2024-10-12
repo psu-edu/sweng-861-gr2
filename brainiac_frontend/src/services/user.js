@@ -33,8 +33,44 @@ const logoutUser = (handleSuccess, handleError) => {
     });
 };
 
+const getAllUsers = (handleSuccess, handleError) => {
+  axios
+    .get(`http://localhost:4008/api/user`, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
+const addFriend = (data, handleSuccess, handleError) => {
+  axios
+    .post(`http://localhost:4008/api/user/add-friend`, data, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
+const removeFriend = (data, handleSuccess, handleError) => {
+  axios
+    .post(`http://localhost:4008/api/user/remove-friend`, data, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
 export {
   createUser,
   loginUser,
-  logoutUser
+  logoutUser,
+  getAllUsers,
+  addFriend,
+  removeFriend
 };
