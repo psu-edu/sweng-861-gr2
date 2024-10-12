@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, Typography, TextField, Button, Box, Link } from '@mui/material';
 import logo from '../../images/logo.png';
 import { createUser, loginUser } from '../../services/user';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 function LoginRegister() {
   const [userData, setUserData] = useState({
@@ -26,20 +26,6 @@ function LoginRegister() {
 
   const [isLogin, setIsLogin] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    const unblock = navigate.block((tx) => {
-      if (window.confirm("Are you sure you want to leave this page?")) {
-        unblock();
-        tx.retry();
-      }
-    });
-
-    return () => {
-      unblock();
-    };
-  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
