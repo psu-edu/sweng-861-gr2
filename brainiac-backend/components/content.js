@@ -1,7 +1,9 @@
-require("dotenv").config();
-const Quiz = require("../models/Quiz");
-const opentdb = require("open-trivia-db");
-const axios = require("axios");
+require('dotenv').config();
+const Quiz = require('../models/Quiz');
+const ProctorState = require('../models/ProctorState');
+const Score = require('../models/Score');
+const opentdb = require('open-trivia-db');
+const axios = require('axios');
 const NewsAPI = require("newsapi");
 const winston = require("winston");
 const newsapi = new NewsAPI(process.env.NEWS_API_KEY);
@@ -134,12 +136,14 @@ const generateQuiz = async (date, category, numQues) => {
 
 // Create a custom quiz based on input
 const createQuiz = async (quizContents) => {
-  logger.info("Creating a new custom quiz with input: " + quizContents);
-  const quiz = new Quiz(quizContents);
-  await quiz.save();
-  logger.info("Created custom quiz: " + quiz);
-  return quiz;
-};
+    logger.info('Creating a new custom quiz with input: ' + quizContents);
+    quizContents.date = new Date(quizContents.date)
+    const quiz = new Quiz(quizContents);
+    await quiz.save();
+    logger.info('Created custom quiz: ' + quiz);
+    return quiz
+}
+
 
 // Update an existing quiz in the database
 const updateQuiz = async (id, quizContents) => {
@@ -154,10 +158,16 @@ const updateQuiz = async (id, quizContents) => {
 
 // Delete a quiz
 const deleteQuiz = async (id) => {
-  logger.info("Deleting quiz id: " + id);
-  const quiz = await Quiz.findByIdAndDelete(id);
-  logger.info("Successfully deleted quiz id: " + id);
-  return quiz;
+    logger.info('Deleting quiz id: ' + id);
+    const quiz = await Quiz.findByIdAndDelete(id);
+    logger.info('Successfully deleted quiz id: ' + id);
+    logger.info('Deleting all ProctorStates for quiz id: ' + id);
+    await ProctorState.deleteMany({ quiz: id });
+    logger.info('Successfully deleted all ProctorStates for quiz id: ' + id);
+    logger.info('Deleting all Scores for quiz id: ' + id);
+    await Score.deleteMany({ quiz: id });
+    logger.info('Successfully deleted all Scores for quiz id: ' + id);
+    return quiz
 };
 
 const getNewsHeadlines = async () => {

@@ -1,7 +1,4 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
-
-mongoose.connect(process.env.MONGO_DB);
 
 const questionSchema = new mongoose.Schema({
     type:       { type: String, enum: ['boolean', 'multiple'], required: true },

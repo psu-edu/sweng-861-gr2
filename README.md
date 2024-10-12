@@ -144,12 +144,12 @@ axios.post("/api/proctor/answer", {
 Sample Response:
 
 ```json
-{
-  "answer": {
-    "correct": "True",
-    "questionsRemaining": 5,
-    "currentScore": 100
-  }
+{ "answer":
+   {
+      "correct": true,
+      "questionsRemaining": 5,
+      "currentScore": 100
+   }
 }
 ```
 
