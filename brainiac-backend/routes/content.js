@@ -72,37 +72,6 @@ router.get("/quiz/:id", userComp.isAuthenticated, async (req, res, next) => {
   }
 });
 
-router.post(
-  "/quiz/generateAIQuestion",
-  userComp.isAuthenticated,
-  async (req, res, next) => {
-    try {
-      logger.info("API Endpoint hit: Generate Quiz from News Headlines");
-
-      //Get the news headlines
-      const headlines = await contentComp.getNewsHeadlines();
-      if (!headlines || headlines.length === 0) {
-        return res.status(404).json({ error: "No headlines found" });
-      }
-
-      //Generate a question based on the headlines using Google Gemini
-      const question = await contentComp.generateQuizFromHeadlines(headlines);
-
-      if (!question) {
-        return res.status(500).json({ error: "Failed to generate quiz" });
-      }
-
-      res.status(200).json({ question: question });
-    } catch (error) {
-      logger.error(
-        "Internal error while processing generate quiz endpoint: " +
-          error.message
-      );
-      res.status(500).json({ error: error.message });
-    }
-  }
-);
-
 // create a new quiz
 router.post("/quiz", userComp.isAuthenticated, async (req, res, next) => {
   try {

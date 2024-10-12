@@ -66,11 +66,23 @@ const removeFriend = (data, handleSuccess, handleError) => {
     });
 };
 
+const updateUser = (userId, userData, handleSuccess, handleError) => {
+  axios
+    .put(`http://localhost:4008/api/user/${userId}`, userData, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
 export {
   createUser,
   loginUser,
   logoutUser,
   getAllUsers,
   addFriend,
-  removeFriend
+  removeFriend,
+  updateUser
 };
