@@ -28,33 +28,34 @@ function Dashboard() {
       <Drawer
         variant="permanent"
         sx={{
-          width: 250,
+          width: 240,
           flexShrink: 0,
           '& .MuiDrawer-paper': {
-            width: 250,
+            width: 240,
             boxSizing: 'border-box',
-            backgroundColor: '#2910BC',
-            color: '#FFFFFF',
+            backgroundColor: '#FFFFFF',
+            borderRight: '1px solid #e0e0e0',
+            mt: 8, // Adjust for header height
           },
         }}
       >
         <List>
           <ListItem>
             <ListItemIcon>
-              <AccountCircle sx={{ color: '#FFFFFF' }} />
+              <AccountCircle sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary={user ? `Welcome, ${user.name}` : 'User Profile'} />
           </ListItem>
-          <Divider sx={{ backgroundColor: '#FFFFFF' }} />
+          <Divider />
           <ListItem button onClick={handleLogout}>
             <ListItemIcon>
-              <AccountCircle sx={{ color: '#FFFFFF' }} />
+              <AccountCircle sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary="Logout" />
           </ListItem>
         </List>
       </Drawer>
-      <Box sx={{ flexGrow: 1, p: 3 }}>
+      <Box sx={{ flexGrow: 1, p: 3, mt: 8 }}>
         <Typography variant="h4" component="h1">
           Daily Quiz
         </Typography>
