@@ -28,7 +28,7 @@ describe("Verify User Routes", () => {
 
   it("should create a new user", async () => {
     const response = await request.post("/api/user").send({
-      userName: validUserData.username,
+      username: validUserData.username,
       password: validUserData.password,
       name: validUserData.name,
       userType: validUserData.userType,
@@ -55,7 +55,7 @@ describe("Verify User Routes", () => {
     expect(loginResponse.statusCode).toBe(200);
 
     const createUser = await request.post("/api/user").send({
-      userName: validFriendData.username,
+      username: validFriendData.username,
       password: validFriendData.password,
       name: validFriendData.name,
       userType: validFriendData.userType,
@@ -124,7 +124,7 @@ describe("Verify User Routes", () => {
 
     expect(loginResponse1.statusCode).toBe(200);
     const createPatchableUser = await request.post("/api/user").send({
-      userName: validPatchData.username,
+      username: validPatchData.username,
       password: validPatchData.password,
       name: validPatchData.name,
       userType: validPatchData.userType,

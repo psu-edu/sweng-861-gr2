@@ -15,7 +15,7 @@ describe('Validate proctor component functions', () => {
         // Create Test User
         await userComp.createUser({
             body: {
-                userName: userData.validUserData1.username,
+                username: userData.validUserData1.username,
                 password: userData.validUserData1.password,
                 name: userData.validUserData1.name,
                 userType: userData.validUserData1.userType
