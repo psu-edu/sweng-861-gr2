@@ -68,7 +68,7 @@ const removeFriend = (data, handleSuccess, handleError) => {
 
 const updateUser = (userId, userData, handleSuccess, handleError) => {
   axios
-    .put(`http://localhost:4008/api/user/${userId}`, userData, { withCredentials: true })
+    .patch(`http://localhost:4008/api/user/${userId}`, userData, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response?.data);
     })

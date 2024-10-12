@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Typography, TextField, Button } from '@mui/material';
-import { useUser } from '../util/UserContext';
-import { updateUser } from '../../services/user';
+import { useUser } from '../components/util/UserContext';
+import { updateUser } from '../services/user';
 import Header from './layout/Header';
 import SideDrawer from './util/SideDrawer';
 import { toast, ToastContainer } from 'react-toastify';
@@ -71,20 +71,21 @@ function ManageProfile() {
             onChange={handleChange}
             variant="outlined"
           />
-          <Button
-            variant="contained"
-            sx={{
-              mt: 2,
-              backgroundColor: '#2910BC',
-              color: '#FFFFFF',
-              '&:hover': {
-                backgroundColor: '#1f0a8c',
-              },
-            }}
-            onClick={handleSubmit}
-          >
-            Save Changes
-          </Button>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
+            <Button
+              variant="contained"
+              sx={{
+                backgroundColor: '#2910BC',
+                color: '#FFFFFF',
+                '&:hover': {
+                  backgroundColor: '#1f0a8c',
+                },
+              }}
+              onClick={handleSubmit}
+            >
+              Save Changes
+            </Button>
+          </Box>
         </Box>
       </Box>
       <ToastContainer />
