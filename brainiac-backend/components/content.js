@@ -214,7 +214,7 @@ const generateQuizFromHeadlines = async (headlines) => {
   const prompt = `
       Based on the following news headlines, generate one quiz question in JSON format that includes:
       - type (either 'boolean' or 'multiple')
-      - difficulty (choose from 'easy', 'medium', 'hard') but make it known as 'ai' no matter what is chosen.
+      - difficulty (choose from 'easy', 'medium', 'hard')
       - category (a relevant category based on the headline)
       - question (the quiz question)
       - answers (an array of possible answers)
@@ -248,6 +248,8 @@ const generateQuizFromHeadlines = async (headlines) => {
         const hasAllFields = requiredFields.every(
           (field) => field in quizQuestions
         );
+        //manually set difficulty to ai
+        quizQuestions.difficulty = "ai";
 
         if (hasAllFields) {
           console.log("Generated Quiz Questions:", quizQuestions);
