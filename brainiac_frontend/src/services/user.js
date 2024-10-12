@@ -11,6 +11,30 @@ const createUser = (userData, handleSuccess, handleError) => {
     });
 };
 
+const loginUser = (userData, handleSuccess, handleError) => {
+  axios
+    .post(`http://localhost:4008/api/user/login`, userData, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
+const logoutUser = (handleSuccess, handleError) => {
+  axios
+    .post(`http://localhost:4008/api/user/logout`, true, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
 export {
-  createUser
+  createUser,
+  loginUser,
+  logoutUser
 };

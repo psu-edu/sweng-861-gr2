@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Card, CardContent, Typography, TextField, Button, Box, Link } from '@mui/material';
 import logo from '../../images/logo.png';
-import { createUser } from '../../services/user';
+import { createUser, loginUser } from '../../services/user';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '../util/UserContext';
 
 function LoginRegister() {
   const [userData, setUserData] = useState({
-    userName: '',
+    username: '',
     password: '',
     name: '',
     email: '',
@@ -17,7 +18,7 @@ function LoginRegister() {
   });
 
   const [errors, setErrors] = useState({
-    userName: false,
+    username: false,
     email: false,
     password: false,
     confirmPassword: false,
@@ -25,6 +26,7 @@ function LoginRegister() {
   });
 
   const [isLogin, setIsLogin] = useState(false);
+  const { setUser } = useUser(); // Access the user context
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -42,10 +44,10 @@ function LoginRegister() {
 
   const isFormValid = () => {
     if (isLogin) {
-      return userData.userName && userData.password && !errors.userName && !errors.password;
+      return userData.username && userData.password && !errors.username && !errors.password;
     }
     return (
-      userData.userName &&
+      userData.username &&
       userData.email &&
       userData.password &&
       userData.confirmPassword &&
@@ -56,18 +58,47 @@ function LoginRegister() {
 
   const handleSubmit = () => {
     if (isLogin) {
-      // Handle login logic here
+      loginUser(
+        { username: userData.username, password: userData.password },
+        (data) => {
+          setUser(data); // Set the user context
+          toast.success('Logged in successfully!');
+          navigate('/dashboard');
+        },
+        (error) => {
+          toast.error(error.response?.data?.message || 'Login failed');
+        }
+      );
     } else {
       const { confirmPassword, email, ...data } = userData;
       createUser(data, 
         (data) => {
-          toast.success('User created successfully!');
-          navigate('/dashboard'); // Navigate to dashboard
+          // Automatically log in the new user
+          loginUser(
+            { username: userData.username, password: userData.password },
+            (loginData) => {
+              setUser(loginData); // Set the user context
+              toast.success('User created and logged in successfully!');
+              navigate('/dashboard');
+            },
+            (error) => {
+              toast.error('User created but login failed.');
+            }
+          );
         },
         (error) => {
           toast.error('Error creating user.');
         }
       );
+    }
+  };
+
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault(); // Prevent default form submission
+      if (isFormValid()) {
+        handleSubmit();
+      }
     }
   };
 
@@ -78,26 +109,37 @@ function LoginRegister() {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
-        mt: -8
+        mt: -8,
+        px: 2
       }}
     >
-      <Card sx={{ maxWidth: 600, p: 1 }}>
+      <Card sx={{ maxWidth: 600, width: '100%', p: 1 }}>
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
             <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '70%', height: 'auto' }} />
           </Box>
-          <Typography variant="h5" component="div" gutterBottom sx={{ color: '#2910BC', fontWeight: 'bold' }}>
+          <Typography
+            variant="h5"
+            component="div"
+            gutterBottom
+            sx={{
+              color: '#2910BC',
+              fontWeight: 'bold',
+              textAlign: 'center'
+            }}
+          >
             {isLogin ? 'Login' : 'Create an Account'}
           </Typography>
           <TextField
             fullWidth
             label="Username"
             margin="normal"
-            name="userName"
-            value={userData.userName}
+            name="username"
+            value={userData.username}
             onChange={handleChange}
-            error={errors.userName}
-            helperText={errors.userName && "Username is required"}
+            onKeyDown={handleKeyDown}
+            error={errors.username}
+            helperText={errors.username && "Username is required"}
             required
           />
           {!isLogin && (
@@ -109,6 +151,7 @@ function LoginRegister() {
                 name="name"
                 value={userData.name}
                 onChange={handleChange}
+                onKeyDown={handleKeyDown}
                 error={errors.name}
                 helperText={errors.name && "Name is required"}
                 required
@@ -121,6 +164,7 @@ function LoginRegister() {
                 name="email"
                 value={userData.email}
                 onChange={handleChange}
+                onKeyDown={handleKeyDown}
                 error={errors.email}
                 helperText={errors.email && "Enter a valid email"}
                 required
@@ -135,6 +179,7 @@ function LoginRegister() {
             name="password"
             value={userData.password}
             onChange={handleChange}
+            onKeyDown={handleKeyDown}
             error={errors.password}
             helperText={errors.password && "Password is required"}
             required
@@ -148,6 +193,7 @@ function LoginRegister() {
               name="confirmPassword"
               value={userData.confirmPassword}
               onChange={handleChange}
+              onKeyDown={handleKeyDown}
               error={errors.confirmPassword}
               helperText={errors.confirmPassword && "Passwords must match"}
               required
@@ -164,11 +210,11 @@ function LoginRegister() {
             {isLogin ? 'Login' : 'Register'}
           </Button>
           {!isLogin && (
-            <Typography sx={{ mt: 2 }}>
+            <Typography sx={{ mt: 2, textAlign: 'center' }}>
               By creating an account you agree to our Terms of Service and Privacy Policy.
             </Typography>
           )}
-          <Typography sx={{ mt: 2 }}>
+          <Typography sx={{ mt: 2, textAlign: 'center' }}>
             {isLogin ? (
               <>
                 Don't have an account?{' '}
