@@ -68,6 +68,15 @@ function ManageFriends() {
       { requestId },
       () => {
         setPendingRequests(pendingRequests.filter(req => req._id !== requestId));
+        // Update friends list
+        getAllUsers(
+          (data) => {
+            setFriends(data.filter(u => user.friendsList.includes(u._id)).map(u => u.username));
+          },
+          (error) => {
+            console.error(error);
+          }
+        );
         toast.success('Friend request accepted!');
       },
       (error) => {
@@ -165,10 +174,10 @@ function ManageFriends() {
                   <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <ListItemText primary={request.requester.username} />
                     <Box>
-                      <Button variant="outlined" color="primary" onClick={() => handleAcceptRequest(request._id)}>
+                      <Button variant="outlined" sx={{ color: 'green', borderColor: 'green' }} onClick={() => handleAcceptRequest(request._id)}>
                         Accept
                       </Button>
-                      <Button variant="outlined" color="error" onClick={() => handleDeclineRequest(request._id)}>
+                      <Button variant="outlined" sx={{ color: 'red', borderColor: 'red' }} onClick={() => handleDeclineRequest(request._id)}>
                         Decline
                       </Button>
                     </Box>
