@@ -1,6 +1,7 @@
+// Dashboard.js
 import React from 'react';
-import { Typography, Box, Drawer, List, ListItem, ListItemIcon, ListItemText, Divider } from '@mui/material';
-import { AccountCircle } from '@mui/icons-material';
+import { Typography, Box, Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Avatar } from '@mui/material';
+import { AccountCircle, Quiz, Leaderboard, Group, Settings, ExitToApp } from '@mui/icons-material';
 import { useUser } from '../util/UserContext';
 import { logoutUser } from '../../services/user';
 import { toast } from 'react-toastify';
@@ -23,6 +24,10 @@ function Dashboard() {
     );
   };
 
+  const handleNavigation = (path) => {
+    navigate(path);
+  };
+
   return (
     <Box sx={{ display: 'flex' }}>
       <Drawer
@@ -36,24 +41,55 @@ function Dashboard() {
             backgroundColor: '#FFFFFF',
             borderRight: '1px solid #e0e0e0',
             mt: 8, // Adjust for header height
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
           },
         }}
       >
+        <Box sx={{ textAlign: 'center', py: 4 }}>
+          <Avatar sx={{ bgcolor: '#2910BC', width: 60, height: 60, mx: 'auto' }}>
+            <AccountCircle sx={{ fontSize: 40 }} />
+          </Avatar>
+          <Typography variant="h6" sx={{ mt: 1 }}>
+            {user ? user.name : 'User Name'}
+          </Typography>
+        </Box>
         <List>
-          <ListItem>
+          <ListItem button onClick={() => handleNavigation('/daily-quiz')}>
             <ListItemIcon>
-              <AccountCircle sx={{ color: '#2910BC' }} />
+              <Quiz sx={{ color: '#2910BC' }} />
             </ListItemIcon>
-            <ListItemText primary={user ? `Welcome, ${user.name}` : 'User Profile'} />
+            <ListItemText primary="Daily Quiz" />
           </ListItem>
+          <ListItem button onClick={() => handleNavigation('/leaderboard')}>
+            <ListItemIcon>
+              <Leaderboard sx={{ color: '#2910BC' }} />
+            </ListItemIcon>
+            <ListItemText primary="Leaderboard" />
+          </ListItem>
+          <ListItem button onClick={() => handleNavigation('/manage-friends')}>
+            <ListItemIcon>
+              <Group sx={{ color: '#2910BC' }} />
+            </ListItemIcon>
+            <ListItemText primary="Manage Friends" />
+          </ListItem>
+          <ListItem button onClick={() => handleNavigation('/manage-profile')}>
+            <ListItemIcon>
+              <Settings sx={{ color: '#2910BC' }} />
+            </ListItemIcon>
+            <ListItemText primary="Manage Profile" />
+          </ListItem>
+        </List>
+        <Box sx={{ p: 2 }}>
           <Divider />
           <ListItem button onClick={handleLogout}>
             <ListItemIcon>
-              <AccountCircle sx={{ color: '#2910BC' }} />
+              <ExitToApp sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary="Logout" />
           </ListItem>
-        </List>
+        </Box>
       </Drawer>
       <Box sx={{ flexGrow: 1, p: 3, mt: 8 }}>
         <Typography variant="h4" component="h1">
