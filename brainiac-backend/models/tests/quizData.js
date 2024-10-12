@@ -1,6 +1,6 @@
 // variable storage for quiz related tests
 const validQuizContents = {
-    date: '2024/10/5',
+    date: '1970-01-01',
     category: 'TestQuiz',
     questions: [
         {

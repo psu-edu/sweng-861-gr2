@@ -1,77 +1,111 @@
 # sweng-861-gr2
+
 SWENG 861 - Group 2 Project
 
 # Backend Setup
- 1) Create the .env file here: ./brainiac-backend/.env\
+
+1.  Create the .env file here: ./brainiac-backend/.env\
     Contents should be as follows:\
     ```javascript
-    MONGO_DB='your mongodb atlas connection string'
-    NODE_ENV='development | production'
-    SECRET_KEY='your secret phrase used for session handling'
-    PORT=HostPortNum
+    MONGO_DB = "your mongodb atlas connection string";
+    NODE_ENV = "development | production";
+    SECRET_KEY = "your secret phrase used for session handling";
+    NEWS_API_KEY = "key obtained from the news api website";
+    GOOGLE_API_KEY =
+      "your google gemini generative ai key, steps to obtain one are below";
+    PORT = HostPortNum;
     // for testing locally:
-    FRONTEND_URL='http://localhost:3001'
+    FRONTEND_URL = "http://localhost:3001";
     ```
- 2) From the brainiac-backend directory run npm start to start the backend server.
+2.  From the brainiac-backend directory run npm start to start the backend server.
 
 # Backend API Documentation
+
+STEPS TO OBTAIN GOOGLE GEMINI API KEY:
+
+1. Go to console.cloud.google.com
+2. Sign in, and create a new project. (Projects should be seen in top left drop down)
+3. Under Quick Acess, select APIs & Services
+4. Click Enable APIs and Services at the top
+5. Search for "Gemini API" and click on result.
+6. Enable the API.
+7. Return to the APIs and Services Page
+8. Select "Credentials" on the left
+9. Click "Create Credentials" on the top.
+10. Select API KEY. This will generate an API Key for Gemini.
+11. Put API key in your .env file
+
 API Endpoint descriptions
 
 **API Endpoints:**
- - [Quiz Proctoring](#proctor)
-   - [Begin Quiz](#begin-quiz)
-   - [Request Question](#request-question)
-   - [Answer Question](#answer-question)
- - [Content Management](#content)
-   - [Get All Quizzes](#get-all-quizzes)
-   - [Get Quiz by ID](#get-quiz)
-   - [Create Custom Quiz](#create-quiz)
-   - [Create a New Auto-generated Quiz](#generate-quiz)
-   - [Update an Existing Quiz](#update-quiz)
+
+- [Quiz Proctoring](#proctor)
+  - [Begin Quiz](#begin-quiz)
+  - [Request Question](#request-question)
+  - [Answer Question](#answer-question)
+- [Content Management](#content)
+  - [Get All Quizzes](#get-all-quizzes)
+  - [Get Quiz by ID](#get-quiz)
+  - [Create Custom Quiz](#create-quiz)
+  - [Create a New Auto-generated Quiz](#generate-quiz)
+  - [Generate AI Quiz Question](#generate-quiz-from-headlines)
+  - [Update an Existing Quiz](#update-quiz)
 
 <!-- headings -->
 
 <a id="proctor"></a>
+
 ## Quiz Proctoring Endpoints
+
 <a id="begin-quiz"></a>
+
 ### Begin Quiz
+
 Description: This endpoint prompts the backend that a user wants to start taking today's trivia quiz. If currently logged in the user has already taken today's quiz, an error code of 429 "Too Many Requests". If the user is logged in and has not taken today's quiz, the server will respond with some information about the quiz. The user has now started the quiz, and may request questions, and submit answers in order using the next 2 endpoints until all questions are answered.
 
-Caveats: 
- - You must be logged in to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You must be logged in to use this endpoint.
+
+Sample Request:
+
 ```javascript
-axios.get('/api/proctor/quiz')
+axios.get("/api/proctor/quiz");
 ```
 
 Sample Response:
+
 ```json
-{ "quiz":
-   {
-      "_id": "{quiz id number}",
-      "date": "2024/10/08",
-      "category": "Entertainment: Comics",
-      "numQues": 6
-   }
+{
+  "quiz": {
+    "_id": "{quiz id number}",
+    "date": "2024/10/08",
+    "category": "Entertainment: Comics",
+    "numQues": 6
+  }
 }
 ```
 
 <a id="request-question"></a>
+
 ### Request Question
+
 Description: This endpoint allows the frontend to request the next question from the backend server.
 
-Caveats: 
- - You must be logged in to use this endpoint.
- - The frontend must have initiated a quiz attempt using the Begin Quiz endpoint before calling this endpoint.
- - This endpoint will start a timer, that will be used to score the user. If this endpoint is activated again before an answer is recieved, it will respond with the same data again.
+Caveats:
 
-Sample Request: 
+- You must be logged in to use this endpoint.
+- The frontend must have initiated a quiz attempt using the Begin Quiz endpoint before calling this endpoint.
+- This endpoint will start a timer, that will be used to score the user. If this endpoint is activated again before an answer is recieved, it will respond with the same data again.
+
+Sample Request:
+
 ```javascript
-axios.get('/api/proctor/question')
+axios.get("/api/proctor/question");
 ```
 
 Sample Response:
+
 ```json
 { "question":
    {
@@ -86,28 +120,33 @@ Sample Response:
 ```
 
 <a id="answer-question"></a>
+
 ### Answer Question
+
 Description: This endpoint allows the frontend to send an answer to the backend server. The backend server will respond with values indicating if the answer was correct, how many questions remain, and how many points the user has earned in the quiz so far.
 
-Caveats: 
- - You must be logged in to use this endpoint.
- - The frontend must have initiated a question attempt by calling the Request Question endpoint before calling this endpoint.
- - This endpoint will stop the timer, and use the answer, and the time taken to assign the user a score. If this endpoint is activated again before another question is sent, it will respond again with the same data.
- - When 0 questions remain, the quiz attempt is finished, and the score returned by this function is the user's final score, which is stored in the database by the backend server.
+Caveats:
 
-Sample Request: 
+- You must be logged in to use this endpoint.
+- The frontend must have initiated a question attempt by calling the Request Question endpoint before calling this endpoint.
+- This endpoint will stop the timer, and use the answer, and the time taken to assign the user a score. If this endpoint is activated again before another question is sent, it will respond again with the same data.
+- When 0 questions remain, the quiz attempt is finished, and the score returned by this function is the user's final score, which is stored in the database by the backend server.
+
+Sample Request:
+
 ```javascript
-axios.post('/api/proctor/answer', {
-   id: '{question id number}',
-   answer: 'String matching selected answer option'
-})
+axios.post("/api/proctor/answer", {
+  id: "{question id number}",
+  answer: "String matching selected answer option",
+});
 ```
 
 Sample Response:
+
 ```json
 { "answer":
    {
-      "correct": "True",
+      "correct": true,
       "questionsRemaining": 5,
       "currentScore": 100
    }
@@ -115,22 +154,29 @@ Sample Response:
 ```
 
 <a id="content"></a>
+
 ## Content Management Endpoints
+
 <a id="get-all-quizzes"></a>
+
 ### Get All Quizzes
+
 Description: Returns questions, answers, and answer keys for all quizzes in the database.
 
-Caveats: 
- - You must be logged in as an administrator to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
 ```javascript
-axios.get('/api/content/quiz')
+axios.get("/api/content/quiz");
 ```
 
 Sample Response:
+
 ```json
-{ "quizzes": 
+{ "quizzes":
    [
       {
          "_id": "{quiz id number}",
@@ -138,11 +184,11 @@ Sample Response:
          "category": "Entertainment: Comics",
          "questions":[
             {
-               "type": "multiple",      
-               "difficulty": "hard",      
-               "category": "Entertainment: Comics",      
-               "question": "What's the race of Invincible's father?",    
-               "answers": [Array of strings],      
+               "type": "multiple",
+               "difficulty": "hard",
+               "category": "Entertainment: Comics",
+               "question": "What's the race of Invincible's father?",
+               "answers": [Array of strings],
                "solution": "Viltrumite",
             },
             { ... },
@@ -156,18 +202,23 @@ Sample Response:
 ```
 
 <a id="get-quiz"></a>
+
 ### Get Quiz by ID
+
 Description: Returns questions, answers, and answer keys for the quiz with the matching ID.
 
-Caveats: 
- - You must be logged in as an administrator to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
 ```javascript
-axios.get('/api/content/quiz/{quiz _id number}')
+axios.get("/api/content/quiz/{quiz _id number}");
 ```
 
 Sample Response:
+
 ```json
 { "quiz":
    {
@@ -176,11 +227,11 @@ Sample Response:
       "category": "Entertainment: Comics",
       "questions":[
          {
-            "type": "multiple",      
-            "difficulty": "easy",      
-            "category": "Entertainment: Comics",      
-            "question": "What's the race of Invincible's father?",    
-            "answers": [Array of strings],      
+            "type": "multiple",
+            "difficulty": "easy",
+            "category": "Entertainment: Comics",
+            "question": "What's the race of Invincible's father?",
+            "answers": [Array of strings],
             "solution": "Viltrumite",
          },
          { ... },
@@ -191,14 +242,18 @@ Sample Response:
 ```
 
 <a id="create-quiz"></a>
+
 ### Create Custom Quiz
+
 Description: Creates a new quiz with custom contents. Returns id, questions, answers, and answer keys.
 
-Caveats: 
- - You can use the npm package open-triva-db to get a list of categories.
- - You must be logged in as an administrator to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You can use the npm package open-triva-db to get a list of categories.
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
 ```javascript
 axios.post('/api/content/quiz', {
    {
@@ -224,6 +279,7 @@ axios.post('/api/content/quiz', {
 ```
 
 Sample Response:
+
 ```json
 { "quiz":
    {
@@ -249,36 +305,41 @@ Sample Response:
 ```
 
 <a id="generate-quiz"></a>
+
 ### Create a New Auto-generated Quiz
+
 Description: Uses internal logic to generate a new quiz with random questions from open trivia database. Returns id, questions, answers, and answer keys.
 
-Caveats: 
- - You can use the npm package open-triva-db to get a list of categories.
- - You must be logged in as an administrator to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You can use the npm package open-triva-db to get a list of categories.
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
 ```javascript
-axios.post('/api/content/quiz/generate', {
-   date: '2024/10/08',
-   category: 'Entertainment: Comics',
-   numQues: 6
-})
+axios.post("/api/content/quiz/generate", {
+  date: "2024/10/08",
+  category: "Entertainment: Comics",
+  numQues: 6,
+});
 ```
 
 Sample Response:
+
 ```json
-{ "quiz": 
+{ "quiz":
    {
       "_id": "{quiz id number}",
       "date": "2024/10/08",
       "category": "Entertainment: Comics",
       "questions":[
          {
-            "type": "multiple",      
-            "difficulty": "hard",      
-            "category": "Entertainment: Comics",      
-            "question": "What's the race of Invincible's father?",    
-            "answers": [Array of strings],      
+            "type": "multiple",
+            "difficulty": "hard",
+            "category": "Entertainment: Comics",
+            "question": "What's the race of Invincible's father?",
+            "answers": [Array of strings],
             "solution": "Viltrumite",
          },
          { ... },
@@ -288,15 +349,51 @@ Sample Response:
 }
 ```
 
+<a id="generate-quiz-from-headlines"></a>
+
+### Generate a Quiz from a random Headline
+
+Description: Allows the generation of a question in JSON format, obtained through a prompt to Google's Gemini AI tool. NewsAPI is used to generate the headline.
+
+Caveats:
+
+- You can use the npm packages newsapi and @google-ai/generativelanguage to get the headlines and use the AI tool, respectively.
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
+```javascript
+axios.post("/api/content/quiz/generateAIQuestion");
+```
+
+Sample Response
+
+```json
+{
+  "question": {
+    "type": "boolean",
+    "difficulty": "easy",
+    "category": "Space & Astronomy",
+    "question": "A solar storm can create the opportunity to see the Northern Lights.",
+    "answers": ["True", "False"],
+    "solution": "True"
+  }
+}
+```
+
 <a id="update-quiz"></a>
+
 ### Update an Existing Quiz
+
 Description: Allows updating a quiz. Download quiz contents with one of the get functions, update them, and pass them back with this function to update the content in the database. Returns questions, answers, and answer keys for the quiz with the matching ID.
 
-Caveats: 
- - You can use the npm package open-triva-db to get a list of categories.
- - You must be logged in as an administrator to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You can use the npm package open-triva-db to get a list of categories.
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
 ```javascript
 axios.post('/api/content/quiz/{quiz _id number}', {
    {
@@ -322,6 +419,7 @@ axios.post('/api/content/quiz/{quiz _id number}', {
 ```
 
 Sample Response:
+
 ```json
 { "quiz":
    {
@@ -347,14 +445,18 @@ Sample Response:
 ```
 
 <a id="delete-quiz"></a>
+
 ### Delete a Quiz
+
 Description: Allows updating a quiz. Download quiz contents with one of the get functions, update them, and pass them back with this function to update the content in the database. Returns questions, answers, and answer keys for the quiz with the matching ID.
 
-Caveats: 
- - You can use the npm package open-triva-db to get a list of categories.
- - You must be logged in as an administrator to use this endpoint.
+Caveats:
 
-Sample Request: 
+- You can use the npm package open-triva-db to get a list of categories.
+- You must be logged in as an administrator to use this endpoint.
+
+Sample Request:
+
 ```javascript
-axios.delete('/api/content/quiz/{quiz _id number}')
+axios.delete("/api/content/quiz/{quiz _id number}");
 ```
