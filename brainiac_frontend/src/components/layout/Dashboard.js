@@ -46,11 +46,11 @@ function Dashboard() {
           },
         }}
       >
-        <Box sx={{ textAlign: 'center', py: 2 }}>
-          <Avatar sx={{ bgcolor: '#2910BC', width: 60, height: 60, mx: 'auto' }}>
+        <Box sx={{ textAlign: 'center', py: 1 }}>
+          <Avatar sx={{ bgcolor: '#2910BC', width: 60, height: 60, mx: 'auto', mt: 2 }}>
             <AccountCircle sx={{ fontSize: 40 }} />
           </Avatar>
-          <Typography variant="h6" sx={{ mt: 1 }}>
+          <Typography variant="h6" sx={{ mt: 1, mb: 1 }}>
             {user ? user.name : 'User Name'}
           </Typography>
         </Box>
@@ -85,7 +85,7 @@ function Dashboard() {
           </ListItem>
           <Divider />
         </List>
-        <Box sx={{ p: 2 }}>
+        <Box sx={{ p: 1 }}>
           <Divider />
           <ListItem button onClick={handleLogout}>
             <ListItemIcon>
