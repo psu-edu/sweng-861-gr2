@@ -35,7 +35,7 @@ const logoutUser = (handleSuccess, handleError) => {
 
 const getAllUsers = (handleSuccess, handleError) => {
   axios
-    .get(`http://localhost:4008/api/user`)
+    .get(`http://localhost:4008/api/user`, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response?.data);
     })
@@ -46,7 +46,7 @@ const getAllUsers = (handleSuccess, handleError) => {
 
 const addFriend = (data, handleSuccess, handleError) => {
   axios
-    .post(`http://localhost:4008/api/friends/add`, data)
+    .post(`http://localhost:4008/api/friends/add`, data, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response?.data);
     })
@@ -57,7 +57,7 @@ const addFriend = (data, handleSuccess, handleError) => {
 
 const removeFriend = (data, handleSuccess, handleError) => {
   axios
-    .post(`http://localhost:4008/api/friends/remove`, data)
+    .post(`http://localhost:4008/api/friends/remove`, data, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response?.data);
     })
