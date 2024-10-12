@@ -1,139 +1,263 @@
-require('dotenv').config();
-const Quiz = require('../models/Quiz');
-const opentdb = require('open-trivia-db');
-const axios = require('axios');
-const winston = require('winston');
+require("dotenv").config();
+const Quiz = require("../models/Quiz");
+const opentdb = require("open-trivia-db");
+const axios = require("axios");
+const NewsAPI = require("newsapi");
+const winston = require("winston");
+const newsapi = new NewsAPI(process.env.NEWS_API_KEY);
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 
 function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-};
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 // Setup logging
 const logger = winston.createLogger({
-    level: 'info',
-    format: winston.format.json(),
-    defaultMeta: { service: 'content-service' },
-    transports: [
-        //
-        // - Write all logs with importance level of `error` or higher to `error.log`
-        //   (i.e., error, fatal, but not other levels)
-        //
-        new winston.transports.File({ filename: 'error.log', level: 'error' }),
-        //
-        // - Write all logs with importance level of `info` or higher to `combined.log`
-        //   (i.e., fatal, error, warn, and info, but not trace)
-        //
-        new winston.transports.File({ filename: 'combined.log' }),
-    ],
+  level: "info",
+  format: winston.format.json(),
+  defaultMeta: { service: "content-service" },
+  transports: [
+    //
+    // - Write all logs with importance level of `error` or higher to `error.log`
+    //   (i.e., error, fatal, but not other levels)
+    //
+    new winston.transports.File({ filename: "error.log", level: "error" }),
+    //
+    // - Write all logs with importance level of `info` or higher to `combined.log`
+    //   (i.e., fatal, error, warn, and info, but not trace)
+    //
+    new winston.transports.File({ filename: "combined.log" }),
+  ],
 });
-  
-  //
-  // If we're not in production then log to the `console` with the format:
-  // `${info.level}: ${info.message} JSON.stringify({ ...rest }) `
-  //
-if (process.env.NODE_ENV !== 'production') {
-    logger.add(new winston.transports.Console({
-        format: winston.format.simple(),
-    }));
+
+//
+// If we're not in production then log to the `console` with the format:
+// `${info.level}: ${info.message} JSON.stringify({ ...rest }) `
+//
+if (process.env.NODE_ENV !== "production") {
+  logger.add(
+    new winston.transports.Console({
+      format: winston.format.simple(),
+    })
+  );
 }
 
 // function to generate a new open trivia db api session
 const getOpenTDBApiSession = async () => {
-    return await axios('https://opentdb.com/api_token.php?command=request')
-        .then( async (response) => {
-            const session = response.data.token;
-            logger.info("Got a new session token: " + session);
-            return session;
-        })
-        .catch( (error) => {
-            throw new Error("Could not generate Session Token for opentdb api.");
-        });
-}
+  return await axios("https://opentdb.com/api_token.php?command=request")
+    .then(async (response) => {
+      const session = response.data.token;
+      logger.info("Got a new session token: " + session);
+      return session;
+    })
+    .catch((error) => {
+      throw new Error("Could not generate Session Token for opentdb api.");
+    });
+};
 
 // function to generate a number of questions of a specific category and difficulty using open trivia db
 // call this multiple times with the same session to avoid repeating questions.
 const generateQuestions = async (category, numQues, difficulty, session) => {
-    await sleep(5100) // to avoid triggering opentdb api's rate limit of 1 request every 5 seconds
-    const opentdbQuestions = await opentdb.getQuestions({
-        amount: numQues,
-        category: category,
-        difficulty: difficulty,
-        session: session
-    })
-    
-    var questions = [];
+  await sleep(5100); // to avoid triggering opentdb api's rate limit of 1 request every 5 seconds
+  const opentdbQuestions = await opentdb.getQuestions({
+    amount: numQues,
+    category: category,
+    difficulty: difficulty,
+    session: session,
+  });
 
-    for (let i=0; i < opentdbQuestions.length; i++) {
-        questions.push({
-            type: opentdbQuestions[i].type,
-            difficulty: opentdbQuestions[i].difficulty,
-            category: opentdbQuestions[i].category.name,
-            question: opentdbQuestions[i].value,
-            answers: opentdbQuestions[i].allAnswers,
-            solution: opentdbQuestions[i].correctAnswer
-        })
-    }
-    
-    return questions
-}
+  var questions = [];
+
+  for (let i = 0; i < opentdbQuestions.length; i++) {
+    questions.push({
+      type: opentdbQuestions[i].type,
+      difficulty: opentdbQuestions[i].difficulty,
+      category: opentdbQuestions[i].category.name,
+      question: opentdbQuestions[i].value,
+      answers: opentdbQuestions[i].allAnswers,
+      solution: opentdbQuestions[i].correctAnswer,
+    });
+  }
+
+  return questions;
+};
 
 // Generate a new quiz by retrieving random questions of increasing difficulty from open trivia db
 const generateQuiz = async (date, category, numQues) => {
-    
-    const session = await getOpenTDBApiSession();
+  const session = await getOpenTDBApiSession();
 
-    const numQuesPerDif = Math.floor(numQues/3);
-    const remainder = numQues % 3;
+  const numQuesPerDif = Math.floor(numQues / 3);
+  const remainder = numQues % 3;
 
-    logger.info('Generating quiz based on inputs: ' + date + ', ' + category + ', ' + numQues + ', ' + session)
-    const questions = await generateQuestions(category, numQuesPerDif, opentdb.QuestionDifficulties.Easy, session);
-    const medQuestions = await generateQuestions(category, numQuesPerDif, opentdb.QuestionDifficulties.Medium, session)
-    questions.push.apply(questions, medQuestions);
-    const hardQuestions = await generateQuestions(category, numQuesPerDif + remainder, opentdb.QuestionDifficulties.Hard, session)
-    questions.push.apply(questions, hardQuestions);
+  logger.info(
+    "Generating quiz based on inputs: " +
+      date +
+      ", " +
+      category +
+      ", " +
+      numQues +
+      ", " +
+      session
+  );
+  const questions = await generateQuestions(
+    category,
+    numQuesPerDif,
+    opentdb.QuestionDifficulties.Easy,
+    session
+  );
+  const medQuestions = await generateQuestions(
+    category,
+    numQuesPerDif,
+    opentdb.QuestionDifficulties.Medium,
+    session
+  );
+  questions.push.apply(questions, medQuestions);
+  const hardQuestions = await generateQuestions(
+    category,
+    numQuesPerDif + remainder,
+    opentdb.QuestionDifficulties.Hard,
+    session
+  );
+  questions.push.apply(questions, hardQuestions);
 
-    quizContents = {
-        date: date,
-        category: category,
-        questions: questions
-    };
-    
-    const quiz = new Quiz(quizContents);
-    await quiz.save();
-    logger.info('Successfully generated quiz: ' + quiz);
-    return quiz
-}
+  quizContents = {
+    date: date,
+    category: category,
+    questions: questions,
+  };
+
+  const quiz = new Quiz(quizContents);
+  await quiz.save();
+  logger.info("Successfully generated quiz: " + quiz);
+  return quiz;
+};
 
 // Create a custom quiz based on input
 const createQuiz = async (quizContents) => {
-    logger.info('Creating a new custom quiz with input: ' + quizContents);
-    const quiz = new Quiz(quizContents);
-    await quiz.save();
-    logger.info('Created custom quiz: ' + quiz);
-    return quiz
-}
+  logger.info("Creating a new custom quiz with input: " + quizContents);
+  const quiz = new Quiz(quizContents);
+  await quiz.save();
+  logger.info("Created custom quiz: " + quiz);
+  return quiz;
+};
 
 // Update an existing quiz in the database
 const updateQuiz = async (id, quizContents) => {
-    logger.info('Updating quiz id ' + id + 'with new contents: ' + quizContents);
-    const quiz = await Quiz.findByIdAndUpdate(id, quizContents, {new: true, runValidators: true});
-    logger.info('Successfully updated quiz id: ' + quiz._id);
-    return quiz
-}
+  logger.info("Updating quiz id " + id + "with new contents: " + quizContents);
+  const quiz = await Quiz.findByIdAndUpdate(id, quizContents, {
+    new: true,
+    runValidators: true,
+  });
+  logger.info("Successfully updated quiz id: " + quiz._id);
+  return quiz;
+};
 
 // Delete a quiz
 const deleteQuiz = async (id) => {
-    logger.info('Deleting quiz id: ' + id);
-    const quiz = await Quiz.findByIdAndDelete(id);
-    logger.info('Successfully deleted quiz id: ' + id);
-    return quiz
-}
+  logger.info("Deleting quiz id: " + id);
+  const quiz = await Quiz.findByIdAndDelete(id);
+  logger.info("Successfully deleted quiz id: " + id);
+  return quiz;
+};
+
+const getNewsHeadlines = async () => {
+  logger.info("Gathering top headlines in the USA");
+
+  try {
+    const response = await newsapi.v2.topHeadlines({
+      country: "us",
+    });
+
+    if (response.status === "ok") {
+      const headlines = response.articles.map((article) => article.title);
+      logger.info("Fetched news headlines: " + headlines);
+
+      // Grab a random headline
+      const randomHeadline =
+        headlines[Math.floor(Math.random() * headlines.length)];
+      logger.info("Selected random headline: " + randomHeadline);
+
+      return randomHeadline; // Return the selected headline
+    } else {
+      throw new Error("Failed to fetch news headlines");
+    }
+  } catch (error) {
+    logger.error("Error fetching news headlines: " + error.message);
+    throw error;
+  }
+};
+
+const generateQuizFromHeadlines = async (headlines) => {
+  // Create a prompt for the Gemini API
+  const apiKey = process.env.GOOGLE_API_KEY;
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  const prompt = `
+      Based on the following news headlines, generate one quiz question in JSON format that includes:
+      - type (either 'boolean' or 'multiple')
+      - difficulty (choose from 'easy', 'medium', 'hard', or 'ai')
+      - category (a relevant category based on the headline)
+      - question (the quiz question)
+      - answers (an array of possible answers)
+      - solution (the correct answer)
+      
+      Headlines:
+      ${headlines}
+    `;
+  console.log("Prompt" + prompt);
+  const requiredFields = [
+    "type",
+    "difficulty",
+    "category",
+    "question",
+    "answers",
+    "solution",
+  ];
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    // Set a maximum number of attempts
+    try {
+      const result = await model.generateContent(prompt);
+      console.log(result.response.text());
+
+      if (result) {
+        const quizQuestions = JSON.parse(
+          result.response.text().replace(/```json|```/g, "")
+        );
+
+        // Validate that the generated quiz question contains the required fields
+        const hasAllFields = requiredFields.every(
+          (field) => field in quizQuestions
+        );
+
+        if (hasAllFields) {
+          console.log("Generated Quiz Questions:", quizQuestions);
+          return quizQuestions; // Return the valid quiz question
+        } else {
+          console.warn(
+            "Generated quiz question is missing required fields:",
+            quizQuestions
+          );
+        }
+      } else {
+        throw new Error("No quiz questions generated.");
+      }
+    } catch (error) {
+      console.error("Error generating quiz:", error.message);
+    }
+  }
+  throw new Error(
+    "Failed to generate a valid quiz question after multiple attempts."
+  );
+};
 
 module.exports = {
-    getOpenTDBApiSession: getOpenTDBApiSession,
-    generateQuestions: generateQuestions,
-    generateQuiz: generateQuiz,
-    createQuiz: createQuiz,
-    updateQuiz: updateQuiz,
-    deleteQuiz: deleteQuiz
-}
+  getOpenTDBApiSession: getOpenTDBApiSession,
+  generateQuestions: generateQuestions,
+  generateQuiz: generateQuiz,
+  createQuiz: createQuiz,
+  updateQuiz: updateQuiz,
+  deleteQuiz: deleteQuiz,
+  getNewsHeadlines: getNewsHeadlines,
+  generateQuizFromHeadlines: generateQuizFromHeadlines,
+};
