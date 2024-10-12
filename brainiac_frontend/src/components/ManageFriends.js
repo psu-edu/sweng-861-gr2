@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
-import { getAllUsers, addFriend, removeFriend } from '../services/user';
+import { getAllUsers, removeFriend } from '../services/user';
+import { acceptFriendRequest, declineFriendRequest, sendFriendRequest } from '../services/friends';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
 import { toast, ToastContainer } from 'react-toastify';
@@ -15,6 +16,7 @@ function ManageFriends() {
   const [openDialog, setOpenDialog] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState('');
   const [loading, setLoading] = useState(true);
+  const [pendingRequests, setPendingRequests] = useState([]);
 
   useEffect(() => {
     setFriends(user.friendsList || []);
@@ -29,38 +31,75 @@ function ManageFriends() {
         setLoading(false);
       }
     );
+
+    // Fetch pending friend requests
+    // Replace with actual API call to get pending requests
+    setPendingRequests(user.pendingRequests || []);
   }, [user]);
 
-  const handleAddFriend = () => {
+  const handleSendFriendRequest = () => {
     if (newFriend) {
-      addFriend(
-        { user: user.username, friend: newFriend },
-        () => {
-          setFriends([...friends, newFriend]);
-          setNewFriend('');
-          toast.success('Friend added successfully!');
-        },
-        (error) => {
-          console.error(error);
-          toast.error('Failed to add friend.');
-        }
-      );
+      const recipient = allUsers.find(u => u.username === newFriend);
+      if (recipient) {
+        sendFriendRequest(
+          { requesterId: user._id, recipientId: recipient._id },
+          () => {
+            setNewFriend('');
+            toast.success('Friend request sent!');
+          },
+          (error) => {
+            console.error(error);
+            toast.error('Failed to send friend request.');
+          }
+        );
+      }
     }
   };
 
-  const handleRemoveFriend = () => {
-    removeFriend(
-      { user: user.username, friend: friendToRemove },
+  const handleAcceptRequest = (requestId) => {
+    acceptFriendRequest(
+      { requestId },
       () => {
-        setFriends(friends.filter((f) => f !== friendToRemove));
-        setOpenDialog(false);
-        toast.success('Friend removed successfully!');
+        setPendingRequests(pendingRequests.filter(req => req._id !== requestId));
+        toast.success('Friend request accepted!');
       },
       (error) => {
         console.error(error);
-        toast.error('Failed to remove friend.');
+        toast.error('Failed to accept friend request.');
       }
     );
+  };
+
+  const handleDeclineRequest = (requestId) => {
+    declineFriendRequest(
+      { requestId },
+      () => {
+        setPendingRequests(pendingRequests.filter(req => req._id !== requestId));
+        toast.success('Friend request declined.');
+      },
+      (error) => {
+        console.error(error);
+        toast.error('Failed to decline friend request.');
+      }
+    );
+  };
+
+  const handleRemoveFriend = () => {
+    const friend = allUsers.find(u => u.username === friendToRemove);
+    if (friend) {
+      removeFriend(
+        { userId: user._id, friendId: friend._id },
+        () => {
+          setFriends(friends.filter((f) => f !== friendToRemove));
+          setOpenDialog(false);
+          toast.success('Friend removed successfully!');
+        },
+        (error) => {
+          console.error(error);
+          toast.error('Failed to remove friend.');
+        }
+      );
+    }
   };
 
   const openConfirmDialog = (friend) => {
@@ -75,7 +114,7 @@ function ManageFriends() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <SideDrawer />
+      <SideDrawer pendingRequestsCount={pendingRequests.length} />
       <Box sx={{ flexGrow: 1, mt: 8 }}>
         <Header />
         <Box sx={{ p: 3 }}>
@@ -96,7 +135,7 @@ function ManageFriends() {
                     label="Add New Friend"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
-                        handleAddFriend();
+                        handleSendFriendRequest();
                       }
                     }}
                   />
@@ -106,12 +145,29 @@ function ManageFriends() {
               <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
                 <Button
                   variant="contained"
-                  onClick={handleAddFriend}
+                  onClick={handleSendFriendRequest}
                   sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}
                 >
-                  Add Friend
+                  Send Request
                 </Button>
               </Box>
+              <Divider sx={{ mb: 2 }} />
+              <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Pending Requests</Typography>
+              <List>
+                {pendingRequests.map((request, index) => (
+                  <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <ListItemText primary={request.requesterName} />
+                    <Box>
+                      <Button variant="outlined" color="primary" onClick={() => handleAcceptRequest(request._id)}>
+                        Accept
+                      </Button>
+                      <Button variant="outlined" color="error" onClick={() => handleDeclineRequest(request._id)}>
+                        Decline
+                      </Button>
+                    </Box>
+                  </ListItem>
+                ))}
+              </List>
               <Divider sx={{ mb: 2 }} />
               <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Current Friends</Typography>
               <List>
