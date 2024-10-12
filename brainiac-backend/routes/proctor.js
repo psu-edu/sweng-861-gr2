@@ -75,6 +75,7 @@ router.get('/quiz', userComp.isAuthenticated, async (req, res) => {
     }
 });
 
+// Request Question Endpoint
 router.get('/question', userComp.isAuthenticated, async (req, res) => {
     try {
         logger.info('API Endpoint Hit: Request Question')
@@ -108,7 +109,40 @@ router.get('/question', userComp.isAuthenticated, async (req, res) => {
         logger.error('Internal error encountered while processing Request Question endpoint:' + error.message)
         res.status(500).json({ error: error.message })
     }
+});
 
+// Answer Question Endpoint
+router.post('/answer', userComp.isAuthenticated, async (req, res) => {
+    try {
+        logger.info('API Endpoint Hit: Answer Question')
+        // Check if there is a quiz for today
+        const quiz = await proctorComp.getTodaysQuiz()
+        if (!quiz) {
+            logger.warn('Could not find a quiz for todays date')
+            return res.status(404).json({ error: 'There is no quiz available for today' });
+        }
+
+        // See if a proctor state exists for this user today
+        var proctor = await ProctorState.findOne({ user: req.user._id, quiz: quiz._id });
+        if (!proctor) {
+            logger.warn('User has not started a quiz today')
+            return res.status(400).json({ error: 'User has not started a quiz today' });
+        }
+
+        // Get values from request body
+        const question_id = req.body.id;
+        const answerSubmitted = req.body.answer;
+
+        // Check, score, and record answer
+        var { proctor, answer } = await proctorComp.answerQuestion(proctor, question_id, answerSubmitted);
+
+        // Respond to request
+        res.status(200).json({ answer });
+
+    } catch (error) {
+        logger.error('Internal error encountered while processing Answer Question endpoint:' + error.message)
+        res.status(500).json({ error: error.message })
+    }
 })
 
 module.exports = router;

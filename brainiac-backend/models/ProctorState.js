@@ -1,7 +1,4 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
-
-mongoose.connect(process.env.MONGO_DB);
 
 const proctorSchema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },

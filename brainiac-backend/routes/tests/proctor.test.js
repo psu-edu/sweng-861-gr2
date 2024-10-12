@@ -95,7 +95,7 @@ describe('Verify proctor API', () => {
         } })
         await contentComp.deleteQuiz(quiz._id);
         await mongoose.connection.close();
-    }, 10000);
+    });
 
     it('Should start taking a quiz', async () => {
         const response = await api.get('/proctor/quiz');
@@ -104,11 +104,30 @@ describe('Verify proctor API', () => {
         expect(response.body.quiz).toHaveProperty('_id', 'date', 'category', 'numQues');
     });
 
-    it('Should retun a question', async () => {
+    it('Should return a question', async () => {
         const response = await api.get('/proctor/question');
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty('question');
         expect(response.body.question).toHaveProperty('_id', 'type', 'difficulty', 'category', 'question', 'answers')
     });
 
+
+    it('Should return answer correct and score', async () => {
+        // get quiz
+        const startDate = moment(new Date()).startOf('day').toDate();
+        const endDate = moment(new Date()).endOf('day').toDate();
+        const quiz = await Quiz.findOne({ date: {
+            $gte: startDate,
+            $lte: endDate
+        } })
+        const response = await api.post('/proctor/answer').send({
+            id: quiz.questions[0]._id,
+            answer: quiz.questions[0].solution
+        })
+        expect(response.statusCode).toBe(200);
+        expect(response.body).toHaveProperty('answer');
+        expect(response.body.answer).toHaveProperty('correct', 'questionsRemaining', 'currentScore');
+        expect(response.body.answer.currentScore > 0).toBe(true)
+        expect(response.body.answer.questionsRemaining).toBe(3);
+    })
 });

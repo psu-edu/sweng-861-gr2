@@ -107,7 +107,7 @@ Sample Response:
 ```json
 { "answer":
    {
-      "correct": "True",
+      "correct": true,
       "questionsRemaining": 5,
       "currentScore": 100
    }

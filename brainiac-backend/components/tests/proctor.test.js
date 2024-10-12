@@ -85,5 +85,22 @@ describe('Validate proctor component functions', () => {
         var { proctor, question } = await proctorComp.getQuestion(proctor);
         var { proctor, answer } = await proctorComp.answerQuestion(proctor, question._id, quiz.questions[proctor.currentQuestion].solution);
         expect(proctor.questionStartTime).toBe(undefined);
+        expect(answer.correct).toBe(true);
+        expect(answer.currentScore > 0).toBe(true);
+        expect(answer.questionsRemaining).toBe(3);
+    })
+
+    it('Should return an incorrect answer and same score', async () => {
+        const user = await User.findOne({ username: userData.validUserData1.username });
+        const quiz = await Quiz.findOne({ date: quizData.validQuizContents.date });
+        var proctor = await proctorComp.beginQuiz(user._id, quiz._id);
+        var { proctor, question } = await proctorComp.getQuestion(proctor);
+        const oldScore = proctor.currentScore;
+        var { proctor, answer } = await proctorComp.answerQuestion(proctor, question._id, 'wrong answer');
+        expect(proctor.questionStartTime).toBe(undefined);
+        expect(answer.correct).toBe(false);
+        expect(answer.currentScore > 0).toBe(true);
+        expect(answer.currentScore).toBe(oldScore);
+        expect(answer.questionsRemaining).toBe(2);
     })
 })

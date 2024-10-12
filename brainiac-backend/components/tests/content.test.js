@@ -2,8 +2,21 @@ const content = require('../content');
 const opentdb = require('open-trivia-db')
 const quizData = require('../../models/tests/quizData');
 const Quiz = require('../../models/Quiz');
+const mongoose = require('mongoose');
+require('dotenv').config();
 
 describe('Validate content functions', () => {
+    
+    beforeAll(async () => {
+        // Start MongoDB Connection
+        await mongoose.connect(process.env.MONGO_DB);
+    });
+
+    afterAll(async () => {
+        await mongoose.connection.close();
+    });
+
+    
     const session = it('returns valid session token', async () => {
         const session = await content.getOpenTDBApiSession();
         expect(session.length).toBe(64);

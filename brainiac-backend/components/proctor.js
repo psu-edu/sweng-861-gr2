@@ -105,7 +105,7 @@ const answerQuestion = async (proctor, question_id, answerSubmitted) => {
         throw new Error('Could not find current question');
     }
     // Check if question answered matches current question
-    if (question_id != question._id) {
+    if (!(question._id.equals(question_id))) {
         logger.warn('User tried to answer a question that is not the current question');
         throw new Error('User tried to answer a question that is not the current question');
     }
