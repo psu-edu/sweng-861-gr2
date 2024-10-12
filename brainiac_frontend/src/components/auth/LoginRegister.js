@@ -93,6 +93,15 @@ function LoginRegister() {
     }
   };
 
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault(); // Prevent default form submission
+      if (isFormValid()) {
+        handleSubmit();
+      }
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -128,6 +137,7 @@ function LoginRegister() {
             name="username"
             value={userData.username}
             onChange={handleChange}
+            onKeyDown={handleKeyDown}
             error={errors.username}
             helperText={errors.username && "Username is required"}
             required
@@ -141,6 +151,7 @@ function LoginRegister() {
                 name="name"
                 value={userData.name}
                 onChange={handleChange}
+                onKeyDown={handleKeyDown}
                 error={errors.name}
                 helperText={errors.name && "Name is required"}
                 required
@@ -153,6 +164,7 @@ function LoginRegister() {
                 name="email"
                 value={userData.email}
                 onChange={handleChange}
+                onKeyDown={handleKeyDown}
                 error={errors.email}
                 helperText={errors.email && "Enter a valid email"}
                 required
@@ -167,6 +179,7 @@ function LoginRegister() {
             name="password"
             value={userData.password}
             onChange={handleChange}
+            onKeyDown={handleKeyDown}
             error={errors.password}
             helperText={errors.password && "Password is required"}
             required
@@ -180,6 +193,7 @@ function LoginRegister() {
               name="confirmPassword"
               value={userData.confirmPassword}
               onChange={handleChange}
+              onKeyDown={handleKeyDown}
               error={errors.confirmPassword}
               helperText={errors.confirmPassword && "Passwords must match"}
               required
