@@ -1,4 +1,5 @@
 const FriendRequest = require('../models/FriendRequest');
+const User = require('../models/User');
 
 // Send a friend request
 const sendFriendRequest = async (req, res) => {
@@ -31,7 +32,6 @@ const acceptFriendRequest = async (req, res) => {
     request.status = 'accepted';
     await request.save();
 
-    // Add each user to the other's friends list
     await User.findByIdAndUpdate(request.requester, { $push: { friendsList: request.recipient } });
     await User.findByIdAndUpdate(request.recipient, { $push: { friendsList: request.requester } });
 
