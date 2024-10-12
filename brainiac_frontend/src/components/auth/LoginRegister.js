@@ -26,7 +26,7 @@ function LoginRegister() {
   });
 
   const [isLogin, setIsLogin] = useState(false);
-  const { setUser } = useUser(); // Access the user context
+  const { setUser } = useUser();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -61,7 +61,7 @@ function LoginRegister() {
       loginUser(
         { username: userData.username, password: userData.password },
         (data) => {
-          setUser(data); // Set the user context
+          setUser(data);
           toast.success('Logged in successfully!');
           navigate('/dashboard');
         },
@@ -73,11 +73,10 @@ function LoginRegister() {
       const { confirmPassword, email, ...data } = userData;
       createUser(data, 
         (data) => {
-          // Automatically log in the new user
           loginUser(
             { username: userData.username, password: userData.password },
             (loginData) => {
-              setUser(loginData); // Set the user context
+              setUser(loginData);
               toast.success('User created and logged in successfully!');
               navigate('/dashboard');
             },
@@ -95,7 +94,7 @@ function LoginRegister() {
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter') {
-      event.preventDefault(); // Prevent default form submission
+      event.preventDefault();
       if (isFormValid()) {
         handleSubmit();
       }
@@ -109,14 +108,14 @@ function LoginRegister() {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
-        mt: -8,
+        backgroundColor: '#f5f5f5',
         px: 2
       }}
     >
-      <Card sx={{ maxWidth: 600, width: '100%', p: 1 }}>
+      <Card sx={{ maxWidth: 500, width: '100%', p: 3, boxShadow: 3, borderRadius: 2 }}>
         <CardContent>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 1 }}>
-            <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '70%', height: 'auto' }} />
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
+            <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '60%', height: 'auto' }} />
           </Box>
           <Typography
             variant="h5"
@@ -125,7 +124,8 @@ function LoginRegister() {
             sx={{
               color: '#2910BC',
               fontWeight: 'bold',
-              textAlign: 'center'
+              textAlign: 'center',
+              mb: 2
             }}
           >
             {isLogin ? 'Login' : 'Create an Account'}
@@ -141,6 +141,7 @@ function LoginRegister() {
             error={errors.username}
             helperText={errors.username && "Username is required"}
             required
+            variant="outlined"
           />
           {!isLogin && (
             <>
@@ -155,6 +156,7 @@ function LoginRegister() {
                 error={errors.name}
                 helperText={errors.name && "Name is required"}
                 required
+                variant="outlined"
               />
               <TextField
                 fullWidth
@@ -168,6 +170,7 @@ function LoginRegister() {
                 error={errors.email}
                 helperText={errors.email && "Enter a valid email"}
                 required
+                variant="outlined"
               />
             </>
           )}
@@ -183,6 +186,7 @@ function LoginRegister() {
             error={errors.password}
             helperText={errors.password && "Password is required"}
             required
+            variant="outlined"
           />
           {!isLogin && (
             <TextField
@@ -197,24 +201,33 @@ function LoginRegister() {
               error={errors.confirmPassword}
               helperText={errors.confirmPassword && "Passwords must match"}
               required
+              variant="outlined"
               sx={{ mb: 2 }}
             />
           )}
           <Button
             variant="contained"
             fullWidth
-            sx={{ mt: 2, backgroundColor: '#2910BC', fontSize: 20, mb: 2 }}
+            sx={{
+              mt: 2,
+              backgroundColor: '#2910BC',
+              fontSize: 18,
+              py: 1.5,
+              '&:hover': {
+                backgroundColor: '#1f0a8c',
+              }
+            }}
             disabled={!isFormValid()}
             onClick={handleSubmit}
           >
             {isLogin ? 'Login' : 'Register'}
           </Button>
           {!isLogin && (
-            <Typography sx={{ mt: 2, textAlign: 'center' }}>
+            <Typography sx={{ mt: 2, textAlign: 'center', fontSize: 14 }}>
               By creating an account you agree to our Terms of Service and Privacy Policy.
             </Typography>
           )}
-          <Typography sx={{ mt: 2, textAlign: 'center' }}>
+          <Typography sx={{ mt: 2, textAlign: 'center', fontSize: 14 }}>
             {isLogin ? (
               <>
                 Don't have an account?{' '}
