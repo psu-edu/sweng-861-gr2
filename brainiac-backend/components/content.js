@@ -1,9 +1,9 @@
-require('dotenv').config();
-const Quiz = require('../models/Quiz');
-const ProctorState = require('../models/ProctorState');
-const Score = require('../models/Score');
-const opentdb = require('open-trivia-db');
-const axios = require('axios');
+require("dotenv").config();
+const Quiz = require("../models/Quiz");
+const ProctorState = require("../models/ProctorState");
+const Score = require("../models/Score");
+const opentdb = require("open-trivia-db");
+const axios = require("axios");
 const NewsAPI = require("newsapi");
 const winston = require("winston");
 const newsapi = new NewsAPI(process.env.NEWS_API_KEY);
@@ -129,21 +129,22 @@ const generateQuiz = async (date, category, numQues) => {
   };
 
   const quiz = new Quiz(quizContents);
+
   await quiz.save();
+  await addAiGeneratedQuestionToQuiz(quiz._id);
   logger.info("Successfully generated quiz: " + quiz);
   return quiz;
 };
 
 // Create a custom quiz based on input
 const createQuiz = async (quizContents) => {
-    logger.info('Creating a new custom quiz with input: ' + quizContents);
-    quizContents.date = new Date(quizContents.date)
-    const quiz = new Quiz(quizContents);
-    await quiz.save();
-    logger.info('Created custom quiz: ' + quiz);
-    return quiz
-}
-
+  logger.info("Creating a new custom quiz with input: " + quizContents);
+  quizContents.date = new Date(quizContents.date);
+  const quiz = new Quiz(quizContents);
+  await quiz.save();
+  logger.info("Created custom quiz: " + quiz);
+  return quiz;
+};
 
 // Update an existing quiz in the database
 const updateQuiz = async (id, quizContents) => {
@@ -158,16 +159,16 @@ const updateQuiz = async (id, quizContents) => {
 
 // Delete a quiz
 const deleteQuiz = async (id) => {
-    logger.info('Deleting quiz id: ' + id);
-    const quiz = await Quiz.findByIdAndDelete(id);
-    logger.info('Successfully deleted quiz id: ' + id);
-    logger.info('Deleting all ProctorStates for quiz id: ' + id);
-    await ProctorState.deleteMany({ quiz: id });
-    logger.info('Successfully deleted all ProctorStates for quiz id: ' + id);
-    logger.info('Deleting all Scores for quiz id: ' + id);
-    await Score.deleteMany({ quiz: id });
-    logger.info('Successfully deleted all Scores for quiz id: ' + id);
-    return quiz
+  logger.info("Deleting quiz id: " + id);
+  const quiz = await Quiz.findByIdAndDelete(id);
+  logger.info("Successfully deleted quiz id: " + id);
+  logger.info("Deleting all ProctorStates for quiz id: " + id);
+  await ProctorState.deleteMany({ quiz: id });
+  logger.info("Successfully deleted all ProctorStates for quiz id: " + id);
+  logger.info("Deleting all Scores for quiz id: " + id);
+  await Score.deleteMany({ quiz: id });
+  logger.info("Successfully deleted all Scores for quiz id: " + id);
+  return quiz;
 };
 
 const getNewsHeadlines = async () => {
@@ -179,12 +180,20 @@ const getNewsHeadlines = async () => {
     });
 
     if (response.status === "ok") {
-      const headlines = response.articles.map((article) => article.title);
-      logger.info("Fetched news headlines: " + headlines);
+      // Filter out any "[removed]" headlines first
+      const validHeadlines = response.articles
+        .map((article) => article.title)
+        .filter((headline) => headline !== "[Removed]");
 
-      // Grab a random headline
-      const randomHeadline =
-        headlines[Math.floor(Math.random() * headlines.length)];
+      logger.info("Fetched news headlines: " + validHeadlines);
+
+      if (validHeadlines.length === 0) {
+        throw new Error("No valid headlines available");
+      }
+
+      // Grab a random valid headline
+      let randomHeadline =
+        validHeadlines[Math.floor(Math.random() * validHeadlines.length)];
       logger.info("Selected random headline: " + randomHeadline);
 
       return randomHeadline; // Return the selected headline
@@ -205,7 +214,7 @@ const generateQuizFromHeadlines = async (headlines) => {
   const prompt = `
       Based on the following news headlines, generate one quiz question in JSON format that includes:
       - type (either 'boolean' or 'multiple')
-      - difficulty (choose from 'easy', 'medium', 'hard', or 'ai')
+      - difficulty (choose from 'easy', 'medium', 'hard')
       - category (a relevant category based on the headline)
       - question (the quiz question)
       - answers (an array of possible answers)
@@ -239,6 +248,8 @@ const generateQuizFromHeadlines = async (headlines) => {
         const hasAllFields = requiredFields.every(
           (field) => field in quizQuestions
         );
+        //manually set difficulty to ai
+        quizQuestions.difficulty = "ai";
 
         if (hasAllFields) {
           console.log("Generated Quiz Questions:", quizQuestions);
@@ -261,6 +272,35 @@ const generateQuizFromHeadlines = async (headlines) => {
   );
 };
 
+// Add an AI-generated question to an existing quiz
+const addAiGeneratedQuestionToQuiz = async (quizId) => {
+  logger.info("Fetching news headlines to generate AI question.");
+
+  try {
+    const headlines = await getNewsHeadlines(); // Fetch the headlines
+    const aiQuestion = await generateQuizFromHeadlines(headlines); // Generate a question
+
+    logger.info("Adding AI-generated question to quiz id: " + quizId);
+
+    // Find the quiz by ID and add the new question
+    const updatedQuiz = await Quiz.findByIdAndUpdate(
+      quizId,
+      { $push: { questions: aiQuestion } }, // Push the new question into the questions array
+      { new: true, runValidators: true } // Return the updated quiz
+    );
+    console.log(updatedQuiz);
+    logger.info(
+      "Successfully added AI-generated question to quiz: " + updatedQuiz._id
+    );
+    return updatedQuiz;
+  } catch (error) {
+    logger.error(
+      "Error adding AI-generated question to quiz: " + error.message
+    );
+    throw error;
+  }
+};
+
 module.exports = {
   getOpenTDBApiSession: getOpenTDBApiSession,
   generateQuestions: generateQuestions,
@@ -270,4 +310,5 @@ module.exports = {
   deleteQuiz: deleteQuiz,
   getNewsHeadlines: getNewsHeadlines,
   generateQuizFromHeadlines: generateQuizFromHeadlines,
+  addAiGeneratedQuestionToQuiz: addAiGeneratedQuestionToQuiz,
 };
