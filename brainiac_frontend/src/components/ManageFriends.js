@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { getAllUsers, addFriend, removeFriend } from '../services/user';
 import Header from './layout/Header'; 
@@ -13,13 +13,22 @@ function ManageFriends() {
   const [newFriend, setNewFriend] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Fetch user's friends
     setFriends(user.friendsList || []);
 
+    // Fetch all users
     getAllUsers(
-      (data) => setAllUsers(data.filter(u => u.username !== user.username)),
-      (error) => console.error(error)
+      (data) => {
+        setAllUsers(data.filter(u => u.username !== user.username));
+        setLoading(false);
+      },
+      (error) => {
+        console.error(error);
+        setLoading(false);
+      }
     );
   }, [user]);
 
@@ -74,28 +83,34 @@ function ManageFriends() {
           <Typography variant="h4" sx={{ mb: 2, fontWeight: 'bold', color: '#1A0F3B' }}>
             Manage Friends
           </Typography>
-          <Autocomplete
-            options={allUsers.map((user) => user.username)}
-            value={newFriend}
-            onChange={(event, newValue) => setNewFriend(newValue)}
-            renderInput={(params) => <TextField {...params} label="Add New Friend" />}
-            sx={{ mb: 2, width: '100%' }}
-          />
-          <Button variant="contained" onClick={handleAddFriend} sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}>
-            Add Friend
-          </Button>
-          <Divider sx={{ mb: 2 }} />
-          <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Current Friends</Typography>
-          <List>
-            {friends.map((friend, index) => (
-              <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <ListItemText primary={friend} />
-                <Button variant="outlined" color="error" onClick={() => openConfirmDialog(friend)}>
-                  Remove
-                </Button>
-              </ListItem>
-            ))}
-          </List>
+          {loading ? (
+            <CircularProgress />
+          ) : (
+            <>
+              <Autocomplete
+                options={allUsers.map((user) => user.username)}
+                value={newFriend}
+                onChange={(event, newValue) => setNewFriend(newValue)}
+                renderInput={(params) => <TextField {...params} label="Add New Friend" />}
+                sx={{ mb: 2, width: '100%' }}
+              />
+              <Button variant="contained" onClick={handleAddFriend} sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}>
+                Add Friend
+              </Button>
+              <Divider sx={{ mb: 2 }} />
+              <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Current Friends</Typography>
+              <List>
+                {friends.map((friend, index) => (
+                  <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <ListItemText primary={friend} />
+                    <Button variant="outlined" color="error" onClick={() => openConfirmDialog(friend)}>
+                      Remove
+                    </Button>
+                  </ListItem>
+                ))}
+              </List>
+            </>
+          )}
         </Box>
       </Box>
 
