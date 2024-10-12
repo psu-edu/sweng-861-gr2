@@ -35,7 +35,7 @@ const logoutUser = (handleSuccess, handleError) => {
 
 const getAllUsers = (handleSuccess, handleError) => {
   axios
-    .get(`http://localhost:4008/api/`)
+    .get(`http://localhost:4008/api/users`)
     .then(response => {
       handleSuccess && handleSuccess(response?.data);
     })

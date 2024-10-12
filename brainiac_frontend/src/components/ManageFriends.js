@@ -13,30 +13,36 @@ function ManageFriends() {
 
   useEffect(() => {
     // Fetch user's friends
-    // Replace with actual API call to get user's friends
     setFriends(user.friendsList || []);
 
     // Fetch all users
-    getAllUsers().then(setAllUsers);
+    getAllUsers(
+      (data) => setAllUsers(data),
+      (error) => console.error(error)
+    );
   }, [user]);
 
   const handleAddFriend = () => {
     if (newFriend) {
-      addFriend({ user: user.username, friend: newFriend })
-        .then(() => {
+      addFriend(
+        { user: user.username, friend: newFriend },
+        () => {
           setFriends([...friends, newFriend]);
           setNewFriend('');
-        })
-        .catch((error) => console.error(error));
+        },
+        (error) => console.error(error)
+      );
     }
   };
 
   const handleRemoveFriend = (friend) => {
-    removeFriend({ user: user.username, friend })
-      .then(() => {
+    removeFriend(
+      { user: user.username, friend },
+      () => {
         setFriends(friends.filter((f) => f !== friend));
-      })
-      .catch((error) => console.error(error));
+      },
+      (error) => console.error(error)
+    );
   };
 
   return (
