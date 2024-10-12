@@ -46,25 +46,25 @@ function Dashboard() {
         }}
       >
         <Box sx={{ textAlign: 'center', py: 2 }}>
-          <Avatar sx={{ bgcolor: '#2910BC', width: 60, height: 60, mx: 'auto' }}>
+          <Avatar sx={{ bgcolor: '#1A0F3B', width: 60, height: 60, mx: 'auto' }}>
             <AccountCircle sx={{ fontSize: 40 }} />
           </Avatar>
-          <Typography variant="h6" sx={{ mt: 1, fontWeight: 'bold', color: '#2910BC' }}>
+          <Typography variant="h6" sx={{ mt: 1, fontWeight: 'bold', color: '#1A0F3B' }}>
             {user ? user.name : 'User Name'}
           </Typography>
         </Box>
         <List>
           <Divider />
           {[
-            { text: 'Daily Quiz', icon: <Quiz sx={{ color: '#2910BC' }} />, path: '/dashboard' },
-            { text: 'Leaderboard', icon: <Leaderboard sx={{ color: '#2910BC' }} />, path: '/leaderboard' },
-            { text: 'Manage Friends', icon: <Group sx={{ color: '#2910BC' }} />, path: '/manage-friends' },
-            { text: 'Manage Profile', icon: <Settings sx={{ color: '#2910BC' }} />, path: '/manage-profile' },
+            { text: 'Daily Quiz', icon: <Quiz sx={{ color: '#1A0F3B' }} />, path: '/dashboard' },
+            { text: 'Leaderboard', icon: <Leaderboard sx={{ color: '#1A0F3B' }} />, path: '/leaderboard' },
+            { text: 'Manage Friends', icon: <Group sx={{ color: '#1A0F3B' }} />, path: '/manage-friends' },
+            { text: 'Manage Profile', icon: <Settings sx={{ color: '#1A0F3B' }} />, path: '/manage-profile' },
           ].map((item, index) => (
             <React.Fragment key={index}>
               <ListItem button onClick={() => handleNavigation(item.path)}>
                 <ListItemIcon>{item.icon}</ListItemIcon>
-                <ListItemText primary={item.text} sx={{ color: '#2910BC' }} />
+                <ListItemText primary={item.text} sx={{ color: '#1A0F3B' }} />
               </ListItem>
               <Divider />
             </React.Fragment>
@@ -74,10 +74,10 @@ function Dashboard() {
           <Button
             variant="contained"
             sx={{
-              bgcolor: '#2910BC',
+              bgcolor: '#1A0F3B',
               color: '#FFFFFF',
               '&:hover': {
-                bgcolor: '#1c0f78'
+                bgcolor: '#0F0A1E',
               },
             }}
             fullWidth
@@ -89,7 +89,7 @@ function Dashboard() {
         </Box>
       </Drawer>
       <Box sx={{ flexGrow: 1, p: 3, mt: 8 }}>
-        <Typography variant="h4" component="h1" sx={{ mb: 2, fontWeight: 'bold', color: '#2910BC' }}>
+        <Typography variant="h4" component="h1" sx={{ mb: 2, fontWeight: 'bold', color: '#1A0F3B' }}>
           Daily Quiz
         </Typography>
         {/* Main content goes here */}
