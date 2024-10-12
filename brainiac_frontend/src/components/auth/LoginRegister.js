@@ -73,9 +73,18 @@ function LoginRegister() {
       const { confirmPassword, email, ...data } = userData;
       createUser(data, 
         (data) => {
-          setUser(data); // Set the user context
-          toast.success('User created successfully!');
-          navigate('/dashboard');
+          // Automatically log in the new user
+          loginUser(
+            { username: userData.username, password: userData.password },
+            (loginData) => {
+              setUser(loginData); // Set the user context
+              toast.success('User created and logged in successfully!');
+              navigate('/dashboard');
+            },
+            (error) => {
+              toast.error('User created but login failed.');
+            }
+          );
         },
         (error) => {
           toast.error('Error creating user.');
