@@ -1,4 +1,3 @@
-// Dashboard.js
 import React from 'react';
 import { Typography, Box, Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Avatar } from '@mui/material';
 import { AccountCircle, Quiz, Leaderboard, Group, Settings, ExitToApp } from '@mui/icons-material';
@@ -47,7 +46,7 @@ function Dashboard() {
           },
         }}
       >
-        <Box sx={{ textAlign: 'center', py: 4 }}>
+        <Box sx={{ textAlign: 'center', py: 2 }}>
           <Avatar sx={{ bgcolor: '#2910BC', width: 60, height: 60, mx: 'auto' }}>
             <AccountCircle sx={{ fontSize: 40 }} />
           </Avatar>
@@ -56,30 +55,35 @@ function Dashboard() {
           </Typography>
         </Box>
         <List>
-          <ListItem button onClick={() => handleNavigation('/daily-quiz')}>
+          <Divider />
+          <ListItem button onClick={() => handleNavigation('/dashboard')}>
             <ListItemIcon>
               <Quiz sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary="Daily Quiz" />
           </ListItem>
+          <Divider />
           <ListItem button onClick={() => handleNavigation('/leaderboard')}>
             <ListItemIcon>
               <Leaderboard sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary="Leaderboard" />
           </ListItem>
+          <Divider />
           <ListItem button onClick={() => handleNavigation('/manage-friends')}>
             <ListItemIcon>
               <Group sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary="Manage Friends" />
           </ListItem>
+          <Divider />
           <ListItem button onClick={() => handleNavigation('/manage-profile')}>
             <ListItemIcon>
               <Settings sx={{ color: '#2910BC' }} />
             </ListItemIcon>
             <ListItemText primary="Manage Profile" />
           </ListItem>
+          <Divider />
         </List>
         <Box sx={{ p: 2 }}>
           <Divider />
