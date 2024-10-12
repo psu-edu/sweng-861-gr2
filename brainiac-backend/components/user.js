@@ -1,4 +1,6 @@
 const User = require("../models/User");
+const Score = require('../models/Score');
+const ProctorState = require('../models/ProctorState')
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 const validator = require("validator");
@@ -304,6 +306,8 @@ const deleteUser = async (req, res) => {
     const deletedUser = await User.findByIdAndDelete(id);
     // remove any proctorStates associated with the deleted user
     await ProctorState.deleteMany({ user: id });
+    // remove any scores associated with the deleted user
+    await Score.deleteMany({ user: id })
 
     res.status(200).json({
       message: "User removed successfully",

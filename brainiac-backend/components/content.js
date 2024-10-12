@@ -1,6 +1,7 @@
 require('dotenv').config();
 const Quiz = require('../models/Quiz');
 const ProctorState = require('../models/ProctorState');
+const Score = require('../models/Score');
 const opentdb = require('open-trivia-db');
 const axios = require('axios');
 const winston = require('winston');
@@ -129,8 +130,11 @@ const deleteQuiz = async (id) => {
     const quiz = await Quiz.findByIdAndDelete(id);
     logger.info('Successfully deleted quiz id: ' + id);
     logger.info('Deleting all ProctorStates for quiz id: ' + id);
-    const proctor = await ProctorState.deleteMany({ quiz: id });
+    await ProctorState.deleteMany({ quiz: id });
     logger.info('Successfully deleted all ProctorStates for quiz id: ' + id);
+    logger.info('Deleting all Scores for quiz id: ' + id);
+    await Score.deleteMany({ quiz: id });
+    logger.info('Successfully deleted all Scores for quiz id: ' + id);
     return quiz
 }
 

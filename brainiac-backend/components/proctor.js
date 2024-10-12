@@ -143,6 +143,17 @@ const answerQuestion = async (proctor, question_id, answerSubmitted) => {
     // get questions remaining
     const questionsRemaining = proctor.quiz.questions.length - proctor.currentQuestion;
 
+    // If there are 0 questions remaining, save a final score in the database
+    if (questionsRemaining == 0) {
+        await proctor.populate('user');
+        const score = new Score({
+            user: proctor.user._id,
+            quiz: proctor.quiz._id,
+            score: proctor.currentScore
+        });
+        await score.save();
+    }
+
     return { 
         proctor,
         answer: {
