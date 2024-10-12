@@ -107,7 +107,7 @@ function ManageFriends() {
                 <Button
                   variant="contained"
                   onClick={handleAddFriend}
-                  sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}
+                  sx={{ mb: 2, backgroundColor: '#2910BC', color: '#FFFFFF' }}
                 >
                   Add Friend
                 </Button>
