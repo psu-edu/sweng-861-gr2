@@ -3,38 +3,48 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginRegister from './components/auth/LoginRegister';
 import Dashboard from './components/layout/Dashboard';
 import Header from './components/layout/Header';
-import { UserProvider } from './components/util/UserContext';
+import { UserProvider, useUser } from './components/util/UserContext';
 import { PendingRequestsProvider } from './components/util/PendingRequests';
 import ManageFriends from './components/ManageFriends';
 import PrivateRoute from './components/util/PrivateRoute';
 import SideDrawer from './components/util/SideDrawer';
+
+function AppContent() {
+  const { user } = useUser();
+
+  return (
+    <>
+      <Header />
+      {user && <SideDrawer />}
+      <Routes>
+        <Route path="/" element={<LoginRegister />} />
+        <Route
+          path="/dashboard"
+          element={
+            <PrivateRoute>
+              <Dashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/manage-friends"
+          element={
+            <PrivateRoute>
+              <ManageFriends />
+            </PrivateRoute>
+          }
+        />
+      </Routes>
+    </>
+  );
+}
 
 function App() {
   return (
     <Router>
       <UserProvider>
         <PendingRequestsProvider>
-          <Header />
-          <SideDrawer />
-          <Routes>
-            <Route path="/" element={<LoginRegister />} />
-            <Route
-              path="/dashboard"
-              element={
-                <PrivateRoute>
-                  <Dashboard />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/manage-friends"
-              element={
-                <PrivateRoute>
-                  <ManageFriends />
-                </PrivateRoute>
-              }
-            />
-          </Routes>
+          <AppContent />
         </PendingRequestsProvider>
       </UserProvider>
     </Router>
