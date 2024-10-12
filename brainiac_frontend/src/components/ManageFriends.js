@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
+import { usePendingRequests } from '../components/util/PendingRequests';
 import { getAllUsers, removeFriend } from '../services/user';
 import { acceptFriendRequest, declineFriendRequest, sendFriendRequest, getPendingRequests } from '../services/friends';
 import Header from './layout/Header'; 
@@ -10,13 +11,13 @@ import 'react-toastify/dist/ReactToastify.css';
 
 function ManageFriends() {
   const { user } = useUser();
+  const { pendingRequests, setPendingRequests } = usePendingRequests();
   const [friends, setFriends] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
   const [newFriend, setNewFriend] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
   const [friendToRemove, setFriendToRemove] = useState('');
   const [loading, setLoading] = useState(true);
-  const [pendingRequests, setPendingRequests] = useState([]);
 
   useEffect(() => {
     setFriends(user.friendsList || []);
@@ -42,7 +43,7 @@ function ManageFriends() {
         console.error('Error fetching pending requests:', error);
       }
     );
-  }, [user]);
+  }, [user, setPendingRequests]);
 
   const handleSendFriendRequest = () => {
     if (newFriend) {
@@ -130,7 +131,7 @@ function ManageFriends() {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <SideDrawer pendingRequestsCount={pendingRequests.length} />
+      <SideDrawer />
       <Box sx={{ flexGrow: 1, mt: 8 }}>
         <Header />
         <Box sx={{ p: 3 }}>

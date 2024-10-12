@@ -3,11 +3,13 @@ import { Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Box, Avata
 import { AccountCircle, Quiz, Leaderboard, Group, Settings, ExitToApp } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../util/UserContext';
+import { usePendingRequests } from '../util/PendingRequests';
 import { logoutUser } from '../../services/user';
 import { toast } from 'react-toastify';
 
-function SideDrawer({ pendingRequestsCount }) {
+function SideDrawer() {
   const { user, setUser } = useUser();
+  const { pendingRequests } = usePendingRequests();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -57,7 +59,7 @@ function SideDrawer({ pendingRequestsCount }) {
         {[
           { text: 'Daily Quiz', icon: <Quiz sx={{ color: '#1A0F3B' }} />, path: '/dashboard' },
           { text: 'Leaderboard', icon: <Leaderboard sx={{ color: '#1A0F3B' }} />, path: '/leaderboard' },
-          { text: 'Manage Friends', icon: <Group sx={{ color: '#1A0F3B' }} />, path: '/manage-friends', badge: pendingRequestsCount },
+          { text: 'Manage Friends', icon: <Group sx={{ color: '#1A0F3B' }} />, path: '/manage-friends', badge: pendingRequests.length },
           { text: 'Manage Profile', icon: <Settings sx={{ color: '#1A0F3B' }} />, path: '/manage-profile' },
         ].map((item, index) => (
           <React.Fragment key={index}>
