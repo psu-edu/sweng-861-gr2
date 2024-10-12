@@ -2,20 +2,19 @@ const content = require("../content");
 const opentdb = require("open-trivia-db");
 const quizData = require("../../models/tests/quizData");
 const Quiz = require("../../models/Quiz");
-const mongoose = require('mongoose');
-require('dotenv').config();
+const mongoose = require("mongoose");
+require("dotenv").config();
 
 describe("Validate content functions", () => {
-  
   beforeAll(async () => {
     // Start MongoDB Connection
     await mongoose.connect(process.env.MONGO_DB);
   });
 
   afterAll(async () => {
-      await mongoose.connection.close();
+    await mongoose.connection.close();
   });
-  
+
   const session = it("returns valid session token", async () => {
     const session = await content.getOpenTDBApiSession();
     expect(session.length).toBe(64);
@@ -86,5 +85,13 @@ describe("Validate content functions", () => {
   it("Should create a custom quiz and delete it", async () => {
     const quiz = await content.createQuiz(quizData.validQuizContents);
     await content.deleteQuiz(quiz._id);
+  });
+
+  it("Should create a quiz, add an AI question, and delete it", async () => {
+    const quiz = await content.createQuiz(quizData.validQuizContents);
+    const newQuiz = await content.addAiGeneratedQuestionToQuiz(quiz._id);
+    expect(quiz.questions[0]).toHaveProperty("type");
+    await content.deleteQuiz(quiz._id);
+    console.log(newQuiz);
   });
 });
