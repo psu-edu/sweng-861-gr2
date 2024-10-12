@@ -175,7 +175,7 @@ function ManageFriends() {
                   <ListItem key={index} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                     <ListItemText primary={request.requester.username} />
                     <Box>
-                      <Button variant="outlined" sx={{ color: 'green', borderColor: 'green' }} onClick={() => handleAcceptRequest(request._id)}>
+                      <Button variant="outlined" sx={{ color: 'green', borderColor: 'green', mr: 2 }} onClick={() => handleAcceptRequest(request._id)}>
                         Accept
                       </Button>
                       <Button variant="outlined" sx={{ color: 'red', borderColor: 'red' }} onClick={() => handleDeclineRequest(request._id)}>
