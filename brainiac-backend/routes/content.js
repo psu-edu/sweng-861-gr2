@@ -79,29 +79,20 @@ router.post(
     try {
       logger.info("API Endpoint hit: Generate Quiz from News Headlines");
 
-      const { category, country } = req.body;
-
-      if (!category) {
-        return res.status(400).json({ error: "Category is required" });
-      }
-
-      //Get the news headlines based on category and country
-      const headlines = await contentComp.getNewsHeadlines(
-        category,
-        country || "us"
-      );
+      //Get the news headlines
+      const headlines = await contentComp.getNewsHeadlines();
       if (!headlines || headlines.length === 0) {
         return res.status(404).json({ error: "No headlines found" });
       }
 
-      //Generate a quiz based on the headlines using Google Gemini
-      const quiz = await contentComp.generateQuizFromHeadlines(headlines);
+      //Generate a question based on the headlines using Google Gemini
+      const question = await contentComp.generateQuizFromHeadlines(headlines);
 
-      if (!quiz) {
+      if (!question) {
         return res.status(500).json({ error: "Failed to generate quiz" });
       }
 
-      res.status(200).json({ quiz: quiz });
+      res.status(200).json({ question: question });
     } catch (error) {
       logger.error(
         "Internal error while processing generate quiz endpoint: " +

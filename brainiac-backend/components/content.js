@@ -160,13 +160,12 @@ const deleteQuiz = async (id) => {
   return quiz;
 };
 
-const getNewsHeadlines = async (category, country = "us") => {
-  logger.info("Gathering top headlines for requested category: " + category);
+const getNewsHeadlines = async () => {
+  logger.info("Gathering top headlines in the USA");
 
   try {
     const response = await newsapi.v2.topHeadlines({
-      category: category,
-      country: country,
+      country: "us",
     });
 
     if (response.status === "ok") {
@@ -205,23 +204,51 @@ const generateQuizFromHeadlines = async (headlines) => {
       Headlines:
       ${headlines}
     `;
+  console.log("Prompt" + prompt);
+  const requiredFields = [
+    "type",
+    "difficulty",
+    "category",
+    "question",
+    "answers",
+    "solution",
+  ];
 
-  try {
-    const result = await model.generateContent(prompt);
-    console.log(result.response.text());
-    if (result) {
-      const quizQuestions = JSON.parse(
-        result.response.text().replace(/```json|```/g, "")
-      );
-      console.log("Generated Quiz Questions:", quizQuestions);
-      return quizQuestions;
-    } else {
-      throw new Error("No quiz questions generated.");
+  for (let attempt = 0; attempt < 5; attempt++) {
+    // Set a maximum number of attempts
+    try {
+      const result = await model.generateContent(prompt);
+      console.log(result.response.text());
+
+      if (result) {
+        const quizQuestions = JSON.parse(
+          result.response.text().replace(/```json|```/g, "")
+        );
+
+        // Validate that the generated quiz question contains the required fields
+        const hasAllFields = requiredFields.every(
+          (field) => field in quizQuestions
+        );
+
+        if (hasAllFields) {
+          console.log("Generated Quiz Questions:", quizQuestions);
+          return quizQuestions; // Return the valid quiz question
+        } else {
+          console.warn(
+            "Generated quiz question is missing required fields:",
+            quizQuestions
+          );
+        }
+      } else {
+        throw new Error("No quiz questions generated.");
+      }
+    } catch (error) {
+      console.error("Error generating quiz:", error.message);
     }
-  } catch (error) {
-    console.error("Error generating quiz:", error.message);
-    throw error;
   }
+  throw new Error(
+    "Failed to generate a valid quiz question after multiple attempts."
+  );
 };
 
 module.exports = {

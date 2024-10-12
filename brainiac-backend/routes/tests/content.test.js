@@ -46,11 +46,7 @@ describe("Verify content API", () => {
   });
 
   it("Should fetch a headline and create an AI generated quiz", async () => {
-    const aiQuiz = await api.post("/content/quiz/generateAIQuestion").send({
-      category: "music",
-      country: "us",
-    });
-
+    const aiQuiz = await api.post("/content/quiz/generateAIQuestion");
     expect(aiQuiz).toHaveProperty("type");
   }, 10000);
 

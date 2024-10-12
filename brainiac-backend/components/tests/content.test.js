@@ -36,7 +36,7 @@ describe("Validate content functions", () => {
   }, 15000);
 
   it("Should return a single top headline", async () => {
-    const headlines = await content.getNewsHeadlines("politics", "us");
+    const headlines = await content.getNewsHeadlines();
     expect(headlines.length).toBeGreaterThan(0);
     if (headlines.length > 0 && typeof headlines[0] === "object") {
       expect(headlines).toHaveProperty("title");
@@ -44,7 +44,7 @@ describe("Validate content functions", () => {
   }, 15000);
 
   it("Should generate a quiz using Gemini AI using a single top headline", async () => {
-    const headlines = await content.getNewsHeadlines("politics", "us");
+    const headlines = await content.getNewsHeadlines();
     expect(headlines.length).toBeGreaterThan(0);
     if (headlines.length > 0 && typeof headlines[0] === "object") {
       expect(headlines).toHaveProperty("title");
