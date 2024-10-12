@@ -4,7 +4,8 @@ import { useUser } from '../components/util/UserContext';
 import { getAllUsers, addFriend, removeFriend } from '../services/user';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
-import { toast } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 function ManageFriends() {
   const { user } = useUser();
@@ -89,12 +90,28 @@ function ManageFriends() {
                 options={allUsers.map((user) => user.username)}
                 value={newFriend}
                 onChange={(event, newValue) => setNewFriend(newValue)}
-                renderInput={(params) => <TextField {...params} label="Add New Friend" />}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Add New Friend"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleAddFriend();
+                      }
+                    }}
+                  />
+                )}
                 sx={{ mb: 2, width: '100%' }}
               />
-              <Button variant="contained" onClick={handleAddFriend} sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}>
-                Add Friend
-              </Button>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <Button
+                  variant="contained"
+                  onClick={handleAddFriend}
+                  sx={{ mb: 2, backgroundColor: '#1A0F3B', color: '#FFFFFF' }}
+                >
+                  Add Friend
+                </Button>
+              </Box>
               <Divider sx={{ mb: 2 }} />
               <Typography variant="h6" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>Current Friends</Typography>
               <List>
@@ -123,11 +140,13 @@ function ManageFriends() {
           <Button onClick={closeConfirmDialog} sx={{ color: '#1A0F3B', '&:hover': { backgroundColor: '#f0f0f0' } }}>
             Cancel
           </Button>
-          <Button onClick={handleRemoveFriend} color="error">
+          <Button onClick={handleRemoveFriend} color="error" onKeyDown={(e) => e.key === 'Enter' && handleRemoveFriend()}>
             Remove
           </Button>
         </DialogActions>
       </Dialog>
+
+      <ToastContainer />
     </Box>
   );
 }
