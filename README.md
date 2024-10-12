@@ -5,7 +5,7 @@ SWENG 861 - Group 2 Project
 # Backend Setup
 
 1.  Create the .env file here: ./brainiac-backend/.env\
-    Contents should be as follows:\
+    Contents should be as follows:
     ```javascript
     MONGO_DB = "your mongodb atlas connection string";
     NODE_ENV = "development | production";
@@ -42,7 +42,8 @@ SWENG 861 - Group 2 Project
       3. Press OK
    7. Press OK in the settings window
 5. You are now ready to run the backend server.
-6. From the brainiac-backend directory run npm start to start the backend server.
+6. From the brainiac-backend directory run npm install
+7. From the brainiac-backend directory run npm start to start the backend server.
 
 # Backend API Documentation
 API Endpoint descriptions
