@@ -11,34 +11,33 @@ SWENG 861 - Group 2 Project
     NODE_ENV = "development | production";
     SECRET_KEY = "your secret phrase used for session handling";
     NEWS_API_KEY = "key obtained from the news api website";
-    GOOGLE_API_KEY =
-      "your google gemini generative ai key, steps to obtain one are below";
+    GOOGLE_API_KEY = "your google gemini generative ai key, steps to obtain one are below";
     PORT = HostPortNum;
     // for testing locally:
-    FRONTEND_URL = "http://localhost:3001";
+    FRONTEND_URL = "http://localhost:3000";
     ```
-2.  From the brainiac-backend directory run npm start to start the backend server.
+2.  Go here and register obtain news api key and add it to your .env file: \
+   https://newsapi.org/
+3. STEPS TO OBTAIN GOOGLE GEMINI API KEY:
+   1. Go to https://console.cloud.google.com
+   2. Sign in, and create a new project. (Projects should be seen in top left drop down)
+   3. Under Quick Acess, select APIs & Services
+   4. Click Enable APIs and Services at the top
+   5. Search for "Gemini API" and click on result.
+   6. Enable the API.
+   7. Return to the APIs and Services Page
+   8. Select "Credentials" on the left
+   9. Click "Create Credentials" on the top.
+   10. Select API KEY. This will generate an API Key for Gemini.
+   11. Put API key in your .env file
+4. From the brainiac-backend directory run npm start to start the backend server.
 
 # Backend API Documentation
-
-STEPS TO OBTAIN GOOGLE GEMINI API KEY:
-
-1. Go to console.cloud.google.com
-2. Sign in, and create a new project. (Projects should be seen in top left drop down)
-3. Under Quick Acess, select APIs & Services
-4. Click Enable APIs and Services at the top
-5. Search for "Gemini API" and click on result.
-6. Enable the API.
-7. Return to the APIs and Services Page
-8. Select "Credentials" on the left
-9. Click "Create Credentials" on the top.
-10. Select API KEY. This will generate an API Key for Gemini.
-11. Put API key in your .env file
-
 API Endpoint descriptions
 
 **API Endpoints:**
-
+- [User Functions](#user)
+  - [Generate Leaderboard](#generate-leaderboard)
 - [Quiz Proctoring](#proctor)
   - [Begin Quiz](#begin-quiz)
   - [Request Question](#request-question)
@@ -52,6 +51,46 @@ API Endpoint descriptions
   - [Update an Existing Quiz](#update-quiz)
 
 <!-- headings -->
+
+<a id="user"></a>
+
+## User Function Endpoints
+
+<a id="generate-leaderboard"></a>
+
+### Generate Leaderboard
+
+Description: This endpoint generates a leaderboard base on the currently logged in user's friend list.
+
+Caveats:
+
+ - You must be logged in to use this endpoint
+
+Sample Request:
+
+```javascript
+axios.get('/api/user/leaderboard');
+```
+
+Sample Response Body:
+
+```json
+{
+   "leaderboard": [
+      { 
+         "user": "username",
+         "score": 1425300,
+         "rank": 1
+      },
+      { 
+         "user": "username2",
+         "score": 857000,
+         "rank": 2
+      },
+      ...
+   ]
+}
+```
 
 <a id="proctor"></a>
 
@@ -73,7 +112,7 @@ Sample Request:
 axios.get("/api/proctor/quiz");
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 {
@@ -104,7 +143,7 @@ Sample Request:
 axios.get("/api/proctor/question");
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "question":
@@ -141,7 +180,7 @@ axios.post("/api/proctor/answer", {
 });
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "answer":
@@ -173,7 +212,7 @@ Sample Request:
 axios.get("/api/content/quiz");
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "quizzes":
@@ -217,7 +256,7 @@ Sample Request:
 axios.get("/api/content/quiz/{quiz _id number}");
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "quiz":
@@ -278,7 +317,7 @@ axios.post('/api/content/quiz', {
 })
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "quiz":
@@ -325,7 +364,7 @@ axios.post("/api/content/quiz/generate", {
 });
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "quiz":
@@ -366,7 +405,7 @@ Sample Request:
 axios.post("/api/content/quiz/generateAIQuestion");
 ```
 
-Sample Response
+Sample Response Body:
 
 ```json
 {
@@ -418,7 +457,7 @@ axios.post('/api/content/quiz/{quiz _id number}', {
 })
 ```
 
-Sample Response:
+Sample Response Body:
 
 ```json
 { "quiz":

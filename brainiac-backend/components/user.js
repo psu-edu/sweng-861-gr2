@@ -35,6 +35,7 @@ const getAllUsers = async (req, res) => {
     .select(["_id", "username"]);
   res.status(200).json(allUsers);
 };
+
 // get single User
 const getUser = async (req, res) => {
   const { id } = req.params;
@@ -50,8 +51,8 @@ const getUser = async (req, res) => {
 
   res.status(200).json(singleUser);
 };
-//create new User
 
+//create new User
 const createUser = async (req, res) => {
   const { username, password, name, userType } = req.body;
 
@@ -74,6 +75,7 @@ const createUser = async (req, res) => {
   }
 };
 
+// login user
 const authenticateLogin = (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) {
@@ -114,6 +116,7 @@ const isAuthenticated = (req, res, next) => {
   return res.status(401).json({ message: "User not authenticated" });
 };
 
+// add friend
 const addFriend = async (req, res) => {
   const { user, friend } = req.body;
   const activeUser = req.user;
@@ -195,6 +198,7 @@ const addFriend = async (req, res) => {
   }
 };
 
+// remove friend
 const removeFriend = async (req, res) => {
   const { user, friend } = req.body;
   const activeUser = req.user;
@@ -356,6 +360,7 @@ const updateUser = async (req, res) => {
   }
 };
 
+// logout user
 const logoutHandler = async (req, res) => {
   try {
     if (!req.isAuthenticated())
@@ -378,6 +383,27 @@ const logoutHandler = async (req, res) => {
     return res.status(500).json({ error: "An error occurred during logout" });
   }
 };
+
+// get friends list
+const getFriendsList = async (user) => {
+  // populate friends list
+  await user.populate('friendsList');
+
+  // make list of usernames
+  var friendList = [];
+  for (let i = 0; i < user.friendsList.length; i++ ) {
+    friendList.push({ 
+      user: user.friendsList[i].username 
+    });
+  }
+}
+
+// generate leaderboard
+const generateLeaderboard = async (user) => {
+  // get list of friends
+
+  // 
+}
 
 module.exports = {
   getAllUsers,
