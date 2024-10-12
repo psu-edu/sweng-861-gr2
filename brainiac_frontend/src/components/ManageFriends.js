@@ -49,6 +49,10 @@ function ManageFriends() {
     if (newFriend) {
       const recipient = allUsers.find(u => u.username === newFriend);
       if (recipient) {
+        if (friends.includes(newFriend)) {
+          toast.error('You are already friends with this user.');
+          return;
+        }
         sendFriendRequest(
           { requesterId: user._id, recipientId: recipient._id },
           () => {

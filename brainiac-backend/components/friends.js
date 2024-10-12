@@ -22,49 +22,57 @@ if (process.env.NODE_ENV !== 'production') {
 
 // Send a friend request
 const sendFriendRequest = async (req, res) => {
-  const { requesterId, recipientId } = req.body;
-
-  try {
-    const existingRequest = await FriendRequest.findOne({ requester: requesterId, recipient: recipientId });
-    if (existingRequest) {
-      logger.warn(`Friend request already sent from ${requesterId} to ${recipientId}`);
-      return res.status(400).json({ message: 'Friend request already sent' });
+    const { requesterId, recipientId } = req.body;
+  
+    try {
+      const requester = await User.findById(requesterId);
+      const recipient = await User.findById(recipientId);
+  
+      if (requester.friendsList.includes(recipientId)) {
+        return res.status(400).json({ message: 'You are already friends' });
+      }
+  
+      const existingRequest = await FriendRequest.findOne({ requester: requesterId, recipient: recipientId });
+      if (existingRequest) {
+        return res.status(400).json({ message: 'Friend request already sent' });
+      }
+  
+      const friendRequest = new FriendRequest({ requester: requesterId, recipient: recipientId });
+      await friendRequest.save();
+      res.status(200).json({ message: 'Friend request sent' });
+    } catch (error) {
+      res.status(500).json({ message: 'Error sending friend request', error });
     }
-
-    const friendRequest = new FriendRequest({ requester: requesterId, recipient: recipientId });
-    await friendRequest.save();
-    logger.info(`Friend request sent from ${requesterId} to ${recipientId}`);
-    res.status(200).json({ message: 'Friend request sent' });
-  } catch (error) {
-    logger.error('Error sending friend request:', error.message);
-    res.status(500).json({ message: 'Error sending friend request', error });
-  }
-};
-
-// Accept a friend request
-const acceptFriendRequest = async (req, res) => {
-  const { requestId } = req.body;
-
-  try {
-    const request = await FriendRequest.findById(requestId);
-    if (!request) {
-      logger.warn(`Friend request not found: ${requestId}`);
-      return res.status(404).json({ message: 'Friend request not found' });
+  };
+  
+  // Accept a friend request
+  const acceptFriendRequest = async (req, res) => {
+    const { requestId } = req.body;
+  
+    try {
+      const request = await FriendRequest.findById(requestId);
+      if (!request) {
+        return res.status(404).json({ message: 'Friend request not found' });
+      }
+  
+      const requester = await User.findById(request.requester);
+      const recipient = await User.findById(request.recipient);
+  
+      if (requester.friendsList.includes(request.recipient)) {
+        return res.status(400).json({ message: 'You are already friends' });
+      }
+  
+      request.status = 'accepted';
+      await request.save();
+  
+      await User.findByIdAndUpdate(request.requester, { $push: { friendsList: request.recipient } });
+      await User.findByIdAndUpdate(request.recipient, { $push: { friendsList: request.requester } });
+  
+      res.status(200).json({ message: 'Friend request accepted' });
+    } catch (error) {
+      res.status(500).json({ message: 'Error accepting friend request', error });
     }
-
-    request.status = 'accepted';
-    await request.save();
-
-    await User.findByIdAndUpdate(request.requester, { $push: { friendsList: request.recipient } });
-    await User.findByIdAndUpdate(request.recipient, { $push: { friendsList: request.requester } });
-
-    logger.info(`Friend request accepted: ${requestId}`);
-    res.status(200).json({ message: 'Friend request accepted' });
-  } catch (error) {
-    logger.error('Error accepting friend request:', error.message);
-    res.status(500).json({ message: 'Error accepting friend request', error });
-  }
-};
+  };
 
 // Decline a friend request
 const declineFriendRequest = async (req, res) => {
