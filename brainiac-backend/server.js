@@ -1,4 +1,3 @@
-//server
 require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
@@ -10,6 +9,7 @@ const contentComp = require("./components/content")
 const userRoute = require("./routes/user");
 const proctorRoute = require("./routes/proctor");
 const contentRoute = require("./routes/content");
+const friendRoutes = require("./routes/friends");
 
 const session = require("express-session");
 const passport = require("./passportConfig");
@@ -23,7 +23,6 @@ const logger = winston.createLogger({
   defaultMeta: { service: "content-api" },
   transports: [
     new winston.transports.File({ filename: "error.log", level: "error" }),
-
     new winston.transports.File({ filename: "combined.log" }),
   ],
 });
@@ -48,7 +47,7 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-//middleware
+// Middleware
 app.use(
   cors({
     origin: process.env.FRONTEND_URL,
@@ -58,12 +57,13 @@ app.use(
 );
 app.use(express.json());
 
-//routes
+// Routes
 app.use("/api/proctor", proctorRoute);
 app.use("/api/user", userRoute);
 app.use("/api/content", contentRoute);
+app.use("/api/friends", friendRoutes); // Added friend routes
 
-//listen to port after db is connected check
+// Listen to port after DB is connected
 mongoose
   .connect(process.env.MONGO_DB)
   .then(async () => {
@@ -79,7 +79,7 @@ mongoose
       })
     }
     app.listen(process.env.PORT, (error) => {
-      if (process.env.NODE_ENV != "test") {
+      if (process.env.NODE_ENV !== "test") {
         if (!error) {
           logger.info("Server is running on port " + process.env.PORT);
         } else {
@@ -91,4 +91,5 @@ mongoose
   .catch((error) => {
     logger.error("Error: Cannot connect to the database", error);
   });
+
 module.exports = app;

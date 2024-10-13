@@ -1,6 +1,6 @@
 import React from 'react';
-import { DarkMode, Help, LightbulbRounded, Notifications } from '@mui/icons-material';
-import { AppBar, IconButton, Toolbar, Typography, Box } from '@mui/material';
+import { LightbulbRounded } from '@mui/icons-material';
+import { AppBar, Toolbar, Typography, Box } from '@mui/material';
 
 function Header() {
   return (
@@ -23,17 +23,6 @@ function Header() {
           >
             Brainiac
           </Typography>
-        </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <IconButton disabled aria-label="Dark Mode" size="large" sx={{ ml: 1, color: '#FFFFFF' }}>
-            <DarkMode />
-          </IconButton>
-          <IconButton disabled aria-label="Help Menu" size="large" sx={{ color: '#FFFFFF' }}>
-            <Help />
-          </IconButton>
-          <IconButton disabled aria-label="Notifications" size="large" sx={{ color: '#FFFFFF' }}>
-            <Notifications />
-          </IconButton>
         </Box>
       </Toolbar>
     </AppBar>

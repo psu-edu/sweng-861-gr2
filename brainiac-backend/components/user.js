@@ -208,82 +208,51 @@ const addFriend = async (req, res) => {
 
 // remove friend
 const removeFriend = async (req, res) => {
-  const { user, friend } = req.body;
+  const { userId, friendId } = req.body;
   const activeUser = req.user;
 
   try {
-    const userA = await User.findOne({ username: user });
-    const userB = await User.findOne({ username: friend });
+    const userA = await User.findById(userId);
+    const userB = await User.findById(friendId);
 
     // Check if both users exist
     if (!userA || !userB) {
       logger.warn("One or both users do not exist:", { userA, userB });
-      return res
-        .status(404)
-        .json({ message: "One or both users do not exist" });
+      return res.status(404).json({ message: "One or both users do not exist" });
     }
 
     // Check if the active user has permission
-    if (
-      activeUser.userType !== "admin" &&
-      activeUser.username !== userA.username
-    ) {
+    if (activeUser._id.toString() !== userA._id.toString()) {
       logger.warn("Permission denied for user:", activeUser.username);
       return res.status(403).json({
-        error: "You do not have the right privileges to delete a friend",
+        error: "You do not have the right privileges to delete this friend",
       });
     }
-    // Check if the user is trying to delete themselves
-    if (user === friend) {
-      logger.warn(
-        "User tried to delete themselves from the friends list:",
-        user
-      );
-      return res
-        .status(400)
-        .json({ message: "Cannot delete yourself from the friends list" });
-    }
 
-    // Check if the friend is already added
+    // Check if the friend is in the user's friend list
     if (!userA.friendsList.includes(userB._id)) {
-      logger.warn("Friend is already deleted:", {
+      logger.warn("Friend is not in the friend list:", {
         userA: userA.username,
         userB: userB.username,
       });
-      return res.status(400).json({ message: "Friend is already deleted" });
+      return res.status(400).json({ message: "Friend is not in the friend list" });
     }
 
-    const updatedUserA = await User.findByIdAndUpdate(
-      userA._id,
-      { $pull: { friendsList: userB._id } },
-      { new: true }
-    );
+    // Update both users' friends lists
+    await User.findByIdAndUpdate(userA._id, { $pull: { friendsList: userB._id } });
+    await User.findByIdAndUpdate(userB._id, { $pull: { friendsList: userA._id } });
 
-    const updatedUserB = await User.findByIdAndUpdate(
-      userB._id,
-      { $pull: { friendsList: userA._id } },
-      { new: true }
-    );
-
-    if (updatedUserA && updatedUserB) {
-      logger.info("Friend deleted successfully from both users!", {
-        userA: updatedUserA.username,
-        userB: updatedUserB.username,
-      });
-      res.status(200).json({
-        message: "Friend deleted successfully from both users!",
-        userA_friendsList: updatedUserA.friendsList,
-        userB_friendsList: updatedUserB.friendsList,
-      });
-    } else {
-      logger.warn("User not found during friend removal");
-      res.status(404).json({ message: "User not found" });
-    }
+    logger.info("Friend removed successfully from both users!", {
+      userA: userA.username,
+      userB: userB.username,
+    });
+    res.status(200).json({ message: "Friend removed successfully" });
   } catch (error) {
     logger.error("Error removing friend:", error);
     res.status(500).json({ message: "Error removing friend", error });
   }
 };
+
 
 //delete User and remove from any friends list
 const deleteUser = async (req, res) => {
@@ -394,29 +363,21 @@ const logoutHandler = async (req, res) => {
 
 // get friend list function
 const getFriendList = async (user) => {
-  // populate friends list
-  await user.populate('friendsList');
-
-  // make list of usernames
-  var friendList = [];
-  for (let i = 0; i < user.friendsList.length; i++ ) {
-    friendList.push({ 
-      user: user.friendsList[i].username 
-    });
-  }
-  return friendList
-}
+  await user.populate('friendsList', 'username');
+  return user.friendsList.map(friend => ({ user: friend.username }));
+};
 
 // get friend list endpoint
 const getFriendListEndpoint = async (req, res) => {
   try {
-    const friendList = await getFriendList(req.user)
-    res.status(200).json({ friendList })
+    const friendList = await getFriendList(req.user);
+    res.status(200).json({ friendList });
   } catch (error) {
     logger.error("Friend-list error:", error);
     return res.status(500).json({ error: "An error occurred while fetching the friend list for " + req.user.username });
   }
-}
+};
+
 
 // generate leaderboard function
 const generateLeaderboard = async (user, quiz) => {

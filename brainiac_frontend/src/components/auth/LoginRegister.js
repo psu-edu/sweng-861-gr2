@@ -112,10 +112,10 @@ function LoginRegister() {
         px: 2
       }}
     >
-      <Card sx={{ maxWidth: 500, width: '100%', p: 3, boxShadow: 3, borderRadius: 2 }}>
+      <Card sx={{ maxWidth: 400, width: '100%', p: 2, boxShadow: 3, borderRadius: 2 }}>
         <CardContent>
-          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 3 }}>
-            <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '60%', height: 'auto' }} />
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+            <img src={logo} alt="Brainiac Logo" style={{ maxWidth: '50%', height: 'auto' }} />
           </Box>
           <Typography
             variant="h5"
@@ -211,8 +211,8 @@ function LoginRegister() {
             sx={{
               mt: 2,
               backgroundColor: '#2910BC',
-              fontSize: 18,
-              py: 1.5,
+              fontSize: 16,
+              py: 1,
               '&:hover': {
                 backgroundColor: '#1f0a8c',
               }
@@ -223,7 +223,7 @@ function LoginRegister() {
             {isLogin ? 'Login' : 'Register'}
           </Button>
           {!isLogin && (
-            <Typography sx={{ mt: 2, textAlign: 'center', fontSize: 14 }}>
+            <Typography sx={{ mt: 2, textAlign: 'center', fontSize: 12 }}>
               By creating an account you agree to our Terms of Service and Privacy Policy.
             </Typography>
           )}
