@@ -69,7 +69,7 @@ function SideDrawer() {
           </React.Fragment>
         ))}
       </List>
-      <Box sx={{ p: 1, mt: 60, mb: 2 }}>
+      <Box sx={{ p: 1, mt: 4, mb: 2 }}>
         <Button
           variant="contained"
           sx={{
