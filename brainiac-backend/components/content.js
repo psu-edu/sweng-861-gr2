@@ -218,7 +218,7 @@ const generateQuizFromHeadlines = async (headlines) => {
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
   const prompt = `
-      Based on the following news headlines, generate one stand alone multiple choice question in JSON format that includes:
+      Based on the following news headlines, without using the word headline, generate one difficult, stand alone multiple choice question in JSON format that includes:
       - type ('multiple')
       - difficulty (choose from 'easy', 'medium', 'hard')
       - category (a relevant category based on the headline)
