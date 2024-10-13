@@ -1,21 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Card, CardContent, Button, CircularProgress, RadioGroup, FormControlLabel, Radio, FormControl } from '@mui/material';
 import SideDrawer from './util/SideDrawer';
-import { getTodaysQuiz } from '../services/proctor';
+import { getTodaysQuiz, getQuestion, answerQuestion } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { useLocation } from 'react-router-dom';
 
 function Quiz() {
+  const location = useLocation();
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [selectedAnswers, setSelectedAnswers] = useState({});
+  const [currentQuestion, setCurrentQuestion] = useState(null);
+  const [selectedAnswer, setSelectedAnswer] = useState('');
+  const [proctor, setProctor] = useState(location.state.proctor);
 
   useEffect(() => {
     getTodaysQuiz(
       (data) => {
-        console.log('Quiz data:', data); // Debugging line
         setQuiz(data.quiz);
-        setLoading(false);
+        fetchQuestion();
       },
       (error) => {
         console.error('Error fetching today\'s quiz:', error);
@@ -25,16 +28,48 @@ function Quiz() {
     );
   }, []);
 
-  const handleAnswerChange = (questionId, answer) => {
-    setSelectedAnswers({
-      ...selectedAnswers,
-      [questionId]: answer,
-    });
+  const fetchQuestion = () => {
+    getQuestion(
+      proctor,
+      (data) => {
+        setCurrentQuestion(data.question);
+        setLoading(false);
+      },
+      (error) => {
+        console.error('Error fetching question:', error);
+        toast.error('Failed to load question.');
+        setLoading(false);
+      }
+    );
   };
 
-  const onQuizSubmit = () => {
-    console.log('Selected Answers:', selectedAnswers);
-    toast.success('Quiz submitted!');
+  const handleAnswerChange = (answer) => {
+    setSelectedAnswer(answer);
+  };
+
+  const onQuestionSubmit = () => {
+    if (!selectedAnswer) {
+      toast.error('Please select an answer.');
+      return;
+    }
+
+    answerQuestion(
+      currentQuestion._id,
+      selectedAnswer,
+      (response) => {
+        console.log('Answer submitted:', response);
+        if (response.answer.questionsRemaining > 0) {
+          setSelectedAnswer('');
+          fetchQuestion();
+        } else {
+          toast.success('Quiz completed!');
+        }
+      },
+      (error) => {
+        console.error('Error submitting answer:', error);
+        toast.error('Failed to submit answer.');
+      }
+    );
   };
 
   if (loading) {
@@ -45,10 +80,10 @@ function Quiz() {
     );
   }
 
-  if (!quiz || !quiz.questions || quiz.questions.length === 0) {
+  if (!currentQuestion) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <Typography variant="h6" color="error">Failed to load quiz.</Typography>
+        <Typography variant="h6" color="error">Failed to load question.</Typography>
       </Box>
     );
   }
@@ -57,36 +92,34 @@ function Quiz() {
     <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <SideDrawer />
       <Box sx={{ flexGrow: 1, p: 3, overflowY: 'auto', mt: 8 }}>
-        {quiz.questions.map((question, index) => (
-          <Card key={question._id} sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
-            <CardContent>
-              <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
-                {`Question ${index + 1}`}
-              </Typography>
-              <Typography variant="body1" sx={{ mb: 2 }}>
-                {question.question}
-              </Typography>
-              <FormControl component="fieldset">
-                <RadioGroup
-                  value={selectedAnswers[question._id] || ''}
-                  onChange={(e) => handleAnswerChange(question._id, e.target.value)}
-                >
-                  {question.answers.map((answer, idx) => (
-                    <FormControlLabel
-                      key={idx}
-                      value={answer}
-                      control={<Radio />}
-                      label={answer}
-                    />
-                  ))}
-                </RadioGroup>
-              </FormControl>
-            </CardContent>
-          </Card>
-        ))}
+        <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
+          <CardContent>
+            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
+              {`Question ${proctor.currentQuestion + 1}`}
+            </Typography>
+            <Typography variant="body1" sx={{ mb: 2 }}>
+              {currentQuestion.question}
+            </Typography>
+            <FormControl component="fieldset">
+              <RadioGroup
+                value={selectedAnswer}
+                onChange={(e) => handleAnswerChange(e.target.value)}
+              >
+                {currentQuestion.answers.map((answer, idx) => (
+                  <FormControlLabel
+                    key={idx}
+                    value={answer}
+                    control={<Radio />}
+                    label={answer}
+                  />
+                ))}
+              </RadioGroup>
+            </FormControl>
+          </CardContent>
+        </Card>
         <Button
           size="large"
-          onClick={onQuizSubmit}
+          onClick={onQuestionSubmit}
           variant="contained"
           sx={{
             backgroundColor: '#1A0F3B',
@@ -96,7 +129,7 @@ function Quiz() {
             },
           }}
         >
-          Submit Quiz
+          Submit Answer
         </Button>
       </Box>
       <ToastContainer />
