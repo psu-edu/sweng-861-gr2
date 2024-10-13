@@ -3,12 +3,12 @@ import { Typography, Box, Button, Card, CardContent, CardActions, CardMedia } fr
 import SideDrawer from '../util/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import quiz from '../../images/quiz.png';
-import { beginQuiz } from '../services/proctor'; // Import the beginQuiz function
-import { useUser } from '../util/UserContext'; // Assuming you have a UserContext
+import { beginQuiz } from '../../services/proctor'; 
+import { useUser } from '../util/UserContext';
 
 function Dashboard() {
   const navigate = useNavigate();
-  const { user } = useUser(); // Get the user from context
+  const { user } = useUser();
 
   const startQuizButtonClicked = () => {
     if (!user) {
