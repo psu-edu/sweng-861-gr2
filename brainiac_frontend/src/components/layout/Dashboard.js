@@ -3,7 +3,6 @@ import { Typography, Box, Button, Card, CardContent, CardActions, CardMedia } fr
 import SideDrawer from '../util/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../util/UserContext';
-import quiz from '../../images/daily-quiz-top-header.png';
 
 function Dashboard() {
   const { user } = useUser();
@@ -14,21 +13,21 @@ function Dashboard() {
   };
 
   return (
-    <Box sx={{ display: 'flex' }}>
+    <Box sx={{ display: 'flex', height: '100vh' }}>
       <SideDrawer />
-      <Box sx={{ flexGrow: 1, p: 3, mt: 8, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Card variant="outlined" sx={{ maxWidth: 600, textAlign: 'center', boxShadow: 3 }}>
+      <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Card variant="outlined" sx={{ maxWidth: 800, textAlign: 'center', boxShadow: 3 }}>
           <CardMedia
             component="img"
-            height="200"
-            image={quiz} 
+            height="300"
+            image="/path/to/your/image.jpg" // Replace with your image path
             alt="Quiz Time"
           />
           <CardContent>
-            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>
+            <Typography variant="h4" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B' }}>
               Start Your Daily Trivia Quiz!
             </Typography>
-            <Typography variant="body2" sx={{ mt: 1, color: '#555' }}>
+            <Typography variant="body1" sx={{ mt: 2, color: '#555' }}>
               Answer today's questions to challenge your knowledge.
             </Typography>
           </CardContent>
