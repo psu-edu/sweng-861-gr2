@@ -5,7 +5,8 @@ const proctorSchema = new mongoose.Schema({
     quiz: { type: mongoose.Schema.Types.ObjectId, ref: "Quiz", requried: true },
     currentQuestion: { type: Number, required: true },
     currentScore: { type: Number, required: true },
-    questionStartTime: { type: Date }
+    questionStartTime: { type: Date },
+    state: { type: String, enum: ['In Progress', 'Complete'], required: true}
 })
 
 const ProctorState = mongoose.model('ProctorState', proctorSchema)
