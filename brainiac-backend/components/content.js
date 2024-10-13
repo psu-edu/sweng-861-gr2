@@ -65,6 +65,7 @@ const generateQuestions = async (category, numQues, difficulty, session) => {
   const opentdbQuestions = await opentdb.getQuestions({
     amount: numQues,
     category: category,
+    type: 'multiple',
     difficulty: difficulty,
     session: session,
   });
@@ -229,7 +230,7 @@ const generateQuizFromHeadlines = async (headlines) => {
       Headlines:
       ${headlines}
     `;
-  console.log("Prompt" + prompt);
+  logger.info("AI Prompt", prompt);
   const requiredFields = [
     "type",
     "difficulty",
@@ -243,7 +244,7 @@ const generateQuizFromHeadlines = async (headlines) => {
     // Set a maximum number of attempts
     try {
       const result = await model.generateContent(prompt);
-      console.log(result.response.text());
+      logger.info('Received Response from Google Gemini', result.response.text());
 
       if (result) {
         const quizQuestions = JSON.parse(
@@ -258,10 +259,10 @@ const generateQuizFromHeadlines = async (headlines) => {
         quizQuestions.difficulty = "ai";
 
         if (hasAllFields) {
-          console.log("Generated Quiz Questions:", quizQuestions);
+          logger.info("Generated Quiz Questions:", quizQuestions);
           return quizQuestions; // Return the valid quiz question
         } else {
-          console.warn(
+          logger.warn(
             "Generated quiz question is missing required fields:",
             quizQuestions
           );
@@ -270,7 +271,7 @@ const generateQuizFromHeadlines = async (headlines) => {
         throw new Error("No quiz questions generated.");
       }
     } catch (error) {
-      console.error("Error generating quiz:", error.message);
+      logger.error("Error generating quiz:", error.message);
     }
   }
   throw new Error(
@@ -294,7 +295,6 @@ const addAiGeneratedQuestionToQuiz = async (quizId) => {
       { $push: { questions: aiQuestion } }, // Push the new question into the questions array
       { new: true, runValidators: true } // Return the updated quiz
     );
-    console.log(updatedQuiz);
     logger.info(
       "Successfully added AI-generated question to quiz: " + updatedQuiz._id
     );

@@ -382,17 +382,16 @@ const getFriendListEndpoint = async (req, res) => {
 // generate leaderboard function
 const generateLeaderboard = async (user, quiz) => {
   // get list of users
-  var userList = await getFriendList(user);
+  let userList = await getFriendList(user);
   userList.push({
     user: user.username
   })
-  
   // find scores for each user for today's quiz
-  var leaderboard = [];
-  for (i = 0; i < userList.length; i++) {
+  let leaderboard = [];
+  for (let i = 0; i < userList.length; i++) {
     const { _id } = await User.findOne({ username: userList[i].user });
     const user_score = await Score.findOne({ user: _id, quiz: quiz._id })
-    var score = -1;
+    let score = -1;
     if (user_score) {
       score = user_score.score;
     }
@@ -412,7 +411,7 @@ const generateLeaderboard = async (user, quiz) => {
 
   // add rank values to the leaderboard
   // matching scores will receive the same ranking
-  var rankCount = 1;
+  let rankCount = 1;
   for (i = 0; i < leaderboard.length; i++) {
     if ( i != 0 && leaderboard[i].score < leaderboard[i-1].score ) {
       rankCount++
@@ -426,8 +425,10 @@ const generateLeaderboard = async (user, quiz) => {
 // generate leaderboard endpoint
 const generateLeaderboardEndpoint = async (req, res) => {
   try {
-    const quiz = proctorComp.getTodaysQuiz();
+    logger.info("API Endpoint Hit: Generate Leaderboard")
+    const quiz = await proctorComp.getTodaysQuiz();
     const leaderboard = await generateLeaderboard(req.user, quiz)
+    logger.info("Returning Leaderboard", leaderboard)
     res.status(200).json({ leaderboard })
   } catch (error) {
     logger.error("Leaderboard error:", error);

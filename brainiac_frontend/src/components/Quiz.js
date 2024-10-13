@@ -26,7 +26,7 @@ function Quiz() {
       (data) => {
         setProctor(data.proctor);
         setQuiz(data.quiz);
-        if (data.proctor.state == 'In Progress') {
+        if (data.proctor.state === 'In Progress') {
           fetchQuestion();
         } else {
           setLoading(false);
@@ -48,7 +48,7 @@ function Quiz() {
         setLoading(false);
       },
       (error) => {
-        if (error.response.data.proctor.state == 'Complete') {
+        if (error.response.data.proctor.state === 'Complete') {
           setProctor(error.response.data.proctor);
         } else {
           console.error('Error fetching question:', error);
@@ -107,7 +107,7 @@ function Quiz() {
     );
   }
 
-  if (proctor.state == 'Complete') {
+  if (proctor.state === 'Complete') {
     return (
       <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <SideDrawer />
@@ -118,6 +118,7 @@ function Quiz() {
               Today's Trivia Quiz
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
+              <div>Category: {quiz.category}</div>
               <div>Status: {proctor.state}</div>
               <div>Score: {proctor.currentScore}</div>
             </Typography>
@@ -125,7 +126,7 @@ function Quiz() {
         </Card>
         <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
           <CardContent>
-            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
+            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 0 }}>
               Quiz Completed! Check your leaderboard for high scores!
             </Typography>
           </CardContent>
@@ -168,6 +169,7 @@ function Quiz() {
               Today's Trivia Quiz
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
+              <div>Category: {quiz.category}</div>
               <div>Status: {proctor.state}</div>
               <div>Score: {proctor.currentScore}</div>
             </Typography>
@@ -179,7 +181,9 @@ function Quiz() {
               {`Question ${currentQuestion.questionNum}`}
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              {currentQuestion.question}
+              <div style={{fontWeight: 'bold'}}>{`Category: ${currentQuestion.category}`}</div>
+              <div style={{fontWeight: 'bold'}}>{`Difficulty: ${currentQuestion.difficulty}`}</div>
+              <div>{currentQuestion.question}</div>
             </Typography>
             <FormControl component="fieldset">
               <RadioGroup

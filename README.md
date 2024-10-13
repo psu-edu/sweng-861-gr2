@@ -427,12 +427,17 @@ Sample Response Body:
 
 ```json
 {
-  "quiz": {
-    "_id": "{quiz id number}",
-    "date": "2024/10/08",
-    "category": "Entertainment: Comics",
-    "numQues": 6
-  }
+   "proctor": {
+      "currentQuestion": 0,
+      "currentScore": 0,
+      "state": "In Progress | Complete"
+   },
+   "quiz": {
+      "_id": "{quiz id number}",
+      "date": "2024/10/08",
+      "category": "Entertainment: Comics",
+      "numQues": 6
+   }
 }
 ```
 
@@ -458,9 +463,15 @@ axios.post("/api/proctor/question");
 Sample Response Body:
 
 ```json
-{ "question":
-   {
+{ 
+   "proctor": {
+      "currentQuestion": 0,
+      "currentScore": 0,
+      "state": "In Progress | Complete"
+   },
+   "question": {
       "_id": "{question id number}",
+      "questionNum":1,
       "type": "multiple",
       "difficulty": "medium",
       "category": "Entertainment: Comics",
@@ -495,8 +506,13 @@ axios.post("/api/proctor/answer", {
 Sample Response Body:
 
 ```json
-{ "answer":
-   {
+{  
+   "proctor": {
+      "currentQuestion": 0,
+      "currentScore": 0,
+      "state": "In Progress | Complete"
+   },
+   "answer": {
       "correct": true,
       "questionsRemaining": 5,
       "currentScore": 100
