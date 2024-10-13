@@ -20,25 +20,35 @@ function ManageFriends() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchFriendsAndUsers = async () => {
-      try {
-        const friendData = await getFriendList();
-        setFriends(friendData.friendList.map(friend => friend.user));
-
-        const allUserData = await getAllUsers();
-        setAllUsers(allUserData.filter(u => u.username !== user.username));
-
-        const pendingData = await getPendingRequests(user._id);
-        setPendingRequests(pendingData);
-
+    getFriendList(
+      (data) => {
+        setFriends(data.friendList.map(friend => friend.user));
         setLoading(false);
-      } catch (error) {
-        console.error('Error fetching data:', error);
+      },
+      (error) => {
+        console.error('Error fetching friends:', error);
         setLoading(false);
       }
-    };
+    );
 
-    fetchFriendsAndUsers();
+    getAllUsers(
+      (data) => {
+        setAllUsers(data.filter(u => u.username !== user.username));
+      },
+      (error) => {
+        console.error('Error fetching users:', error);
+      }
+    );
+
+    getPendingRequests(
+      user._id,
+      (data) => {
+        setPendingRequests(data);
+      },
+      (error) => {
+        console.error('Error fetching pending requests:', error);
+      }
+    );
   }, [user, setPendingRequests]);
 
   const handleSendFriendRequest = () => {
@@ -56,7 +66,7 @@ function ManageFriends() {
             toast.success('Friend request sent!');
           },
           (error) => {
-            console.error(error);
+            console.error('Error sending friend request:', error);
             toast.error('Failed to send friend request.');
           }
         );
@@ -80,7 +90,7 @@ function ManageFriends() {
         toast.success('Friend request accepted!');
       },
       (error) => {
-        console.error(error);
+        console.error('Error accepting friend request:', error);
         toast.error('Failed to accept friend request.');
       }
     );
@@ -94,7 +104,7 @@ function ManageFriends() {
         toast.success('Friend request declined.');
       },
       (error) => {
-        console.error(error);
+        console.error('Error declining friend request:', error);
         toast.error('Failed to decline friend request.');
       }
     );
@@ -111,7 +121,7 @@ function ManageFriends() {
           toast.success('Friend removed successfully!');
         },
         (error) => {
-          console.error(error);
+          console.error('Error removing friend:', error);
           toast.error('Failed to remove friend.');
         }
       );
