@@ -1,26 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, List, ListItem, Card, CardContent, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
-import { useUser } from '../components/util/UserContext';
-import { usePendingRequests } from '../components/util/PendingRequests';
-import { acceptFriendRequest, declineFriendRequest, sendFriendRequest, getPendingRequests } from '../services/friends';
-import { getAllUsers, removeFriend, getLeaderboard } from '../services/user';
+import { Box, Typography, List, Card, CardContent, Divider, CircularProgress } from '@mui/material';
+import { getLeaderboard } from '../services/user';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
-import { toast, ToastContainer } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 function Leaderboard() {
-  const { user } = useUser();
   const navigate = useNavigate();
-
-  const { pendingRequests, setPendingRequests } = usePendingRequests();
-  const [friends, setFriends] = useState([]);
-  const [allUsers, setAllUsers] = useState([]);
-  const [newFriend, setNewFriend] = useState('');
-  const [openDialog, setOpenDialog] = useState(false);
-  const [friendToRemove, setFriendToRemove] = useState('');
-
   const [loading, setLoading] = useState(true);
   const [leaderboard, setLeaderboard] = useState([])
 
@@ -55,7 +43,7 @@ function Leaderboard() {
                     {
                         leaderboard.map((user) => {
                             console.log(user)
-                            if (user.score == -1) {
+                            if (user.score === -1) {
                                 return(
                                     <Card sx={{ mb: 1, boxShadow: 3, borderRadius: 2, background: '#575757', color: 'black' }}>
                                         <CardContent>
@@ -67,7 +55,7 @@ function Leaderboard() {
                                 )
                             } else {
                                 let backColor = '#6b03fc'
-                                if (user.rank == 1) {backColor = '#bf9300'}
+                                if (user.rank === 1) {backColor = '#bf9300'}
                                 return(
                                     <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2, background: backColor, color: 'white' }}>
                                         <CardContent>

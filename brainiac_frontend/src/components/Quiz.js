@@ -118,6 +118,7 @@ function Quiz() {
               Today's Trivia Quiz
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
+              <div>Category: {quiz.category}</div>
               <div>Status: {proctor.state}</div>
               <div>Score: {proctor.currentScore}</div>
             </Typography>
@@ -168,6 +169,7 @@ function Quiz() {
               Today's Trivia Quiz
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
+              <div>Category: {quiz.category}</div>
               <div>Status: {proctor.state}</div>
               <div>Score: {proctor.currentScore}</div>
             </Typography>
