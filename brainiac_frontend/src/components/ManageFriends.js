@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
-import { getAllUsers, addFriend, removeFriend } from '../services/user';
+import { getAllUsers, addFriend, removeFriend, getFriendList } from '../services/user';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
 import { toast, ToastContainer } from 'react-toastify';
@@ -17,7 +17,14 @@ function ManageFriends() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setFriends(user.friendsList || []);
+    getFriendList(
+      (data) => {
+        setFriends(data.friendList.map( (u) => { return u.user }))
+      },
+      (error) => {
+        console.error(error);
+      }
+    )
 
     getAllUsers(
       (data) => {
