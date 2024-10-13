@@ -16,7 +16,9 @@ function Dashboard() {
       return;
     }
 
-    beginQuiz(
+    navigate('/quiz')
+
+    /* beginQuiz(
       (data) => {
         console.log('Quiz started:', data);
         navigate('/quiz', { state: { proctor: data } });
@@ -24,7 +26,7 @@ function Dashboard() {
       (error) => {
         console.error('Error starting quiz:', error);
       }
-    );
+    ); */
   };
 
   return (

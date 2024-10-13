@@ -66,8 +66,7 @@ router.post('/quiz', userComp.isAuthenticated, async (req, res) => {
                 _id: proctor.quiz._id,
                 date: proctor.quiz.date,
                 category: proctor.quiz.category,
-                numQues: proctor.quiz.questions.length,
-                questions: proctor.quiz.questions
+                numQues: proctor.quiz.questions.length
             }
         })
     } catch (error) {

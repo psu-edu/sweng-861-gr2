@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Card, CardContent, Button, CircularProgress, RadioGroup, FormControlLabel, Radio, FormControl } from '@mui/material';
 import SideDrawer from './util/SideDrawer';
-import { getTodaysQuiz, getQuestion, answerQuestion } from '../services/proctor';
+import { beginQuiz, getQuestion, answerQuestion } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -16,13 +16,13 @@ function Quiz() {
   const [proctor, setProctor] = useState(location.state?.proctor || null);
 
   useEffect(() => {
-    if (!proctor) {
+    /* if (!proctor) {
       toast.error('Proctor data is missing.');
       navigate('/dashboard');
       return;
-    }
+    } */
 
-    getTodaysQuiz(
+    beginQuiz(
       (data) => {
         setQuiz(data.quiz);
         fetchQuestion();
@@ -37,8 +37,8 @@ function Quiz() {
 
   const fetchQuestion = () => {
     getQuestion(
-      proctor,
       (data) => {
+        console.log(data)
         setCurrentQuestion(data.question);
         setLoading(false);
       },
@@ -102,7 +102,7 @@ function Quiz() {
         <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
           <CardContent>
             <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
-              {`Question ${proctor.currentQuestion + 1}`}
+              {`Question ${currentQuestion.questionNum}`}
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
               {currentQuestion.question}

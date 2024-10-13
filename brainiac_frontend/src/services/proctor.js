@@ -11,7 +11,7 @@ const getTodaysQuiz = (handleSuccess, handleError) => {
     });
 };
 
-const beginQuiz = (userId, quizId, handleSuccess, handleError) => {
+const beginQuiz = (handleSuccess, handleError) => {
   axios
     .post('http://localhost:4008/api/proctor/quiz', {}, { withCredentials: true })
     .then(response => {
@@ -22,20 +22,21 @@ const beginQuiz = (userId, quizId, handleSuccess, handleError) => {
     });
 };
 
-const getQuestion = (proctor, handleSuccess, handleError) => {
+const getQuestion = (handleSuccess, handleError) => {
   axios
-    .post('http://localhost:4008/api/proctor/question', { proctor }, { withCredentials: true })
+    .post('http://localhost:4008/api/proctor/question', {}, { withCredentials: true })
     .then(response => {
-      handleSuccess && handleSuccess(response.data);
+      console.log(response)
+      handleSuccess(response.data);
     })
     .catch(error => {
       handleError ? handleError(error) : console.error('Error fetching question:', error);
     });
 };
 
-const answerQuestion = (questionId, answerSubmitted, handleSuccess, handleError) => {
+const answerQuestion = (id, answer, handleSuccess, handleError) => {
   axios
-    .post('http://localhost:4008/api/proctor/answer', { questionId, answerSubmitted }, { withCredentials: true })
+    .post('http://localhost:4008/api/proctor/answer', { id, answer }, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response.data);
     })

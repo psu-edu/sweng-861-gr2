@@ -84,6 +84,7 @@ const getQuestion = async (proctor) => {
         proctor,
         question: {
             _id: question._id,
+            questionNum: proctor.currentQuestion + 1,
             type: question.type,
             difficulty: question.difficulty,
             category: question.category,
