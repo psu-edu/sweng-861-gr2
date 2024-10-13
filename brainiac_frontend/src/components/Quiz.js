@@ -13,12 +13,10 @@ function Quiz() {
   useEffect(() => {
     getTodaysQuiz(
       (data) => {
-        console.log('Quiz data:', data); // Debugging line
         setQuiz(data);
         setLoading(false);
       },
       (error) => {
-        console.error('Error fetching today\'s quiz:', error);
         toast.error('Failed to load quiz.');
         setLoading(false);
       }
@@ -33,7 +31,6 @@ function Quiz() {
   };
 
   const onQuizSubmit = () => {
-    // Handle quiz submission logic here
     console.log('Selected Answers:', selectedAnswers);
     toast.success('Quiz submitted!');
   };
@@ -55,9 +52,9 @@ function Quiz() {
   }
 
   return (
-    <Box sx={{ display: 'flex', height: '100vh' }}>
+    <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <SideDrawer />
-      <Box sx={{ flexGrow: 1, p: 3, overflowY: 'auto' }}>
+      <Box sx={{ flexGrow: 1, p: 3, overflowY: 'auto', mt: 8 }}>
         {quiz.questions.map((question, index) => (
           <Card key={question._id} sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
             <CardContent>
