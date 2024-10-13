@@ -66,11 +66,35 @@ const removeFriend = (data, handleSuccess, handleError) => {
     });
 };
 
+const updateUser = (userId, userData, handleSuccess, handleError) => {
+  axios
+    .patch(`http://localhost:4008/api/user/${userId}`, userData, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
+const getFriendList = (handleSuccess, handleError) => {
+  axios
+    .post(`http://localhost:4008/api/user/friend-list`, {}, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
 export {
   createUser,
   loginUser,
   logoutUser,
   getAllUsers,
   addFriend,
-  removeFriend
+  removeFriend,
+  updateUser,
+  getFriendList
 };

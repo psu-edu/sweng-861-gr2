@@ -13,6 +13,10 @@ const {
   removeFriend,
   updateUser,
   logoutHandler,
+  getFriendList,
+  getFriendListEndpoint,
+  generateLeaderboard,
+  generateLeaderboardEndpoint
 } = require("../components/user");
 
 router.get("/", getAllUsers);
@@ -32,5 +36,9 @@ router.post("/remove-friend", isAuthenticated, removeFriend);
 router.delete("/:id", isAuthenticated, deleteUser);
 
 router.patch("/:id", isAuthenticated, updateUser);
+
+router.post('/friend-list', isAuthenticated, getFriendListEndpoint);
+
+router.post('/leaderboard', isAuthenticated, generateLeaderboardEndpoint);
 
 module.exports = router;

@@ -41,7 +41,7 @@ if (process.env.NODE_ENV !== 'production') {
 const router = express.Router();
 
 // Begin Quiz Endpoint
-router.get('/quiz', userComp.isAuthenticated, async (req, res) => {
+router.post('/quiz', userComp.isAuthenticated, async (req, res) => {
     try {
         logger.info('API Endpoint Hit: Begin Quiz')
         // Check if there is a quiz for today
@@ -77,7 +77,7 @@ router.get('/quiz', userComp.isAuthenticated, async (req, res) => {
 });
 
 // Request Question Endpoint
-router.get('/question', userComp.isAuthenticated, async (req, res) => {
+router.post('/question', userComp.isAuthenticated, async (req, res) => {
     try {
         logger.info('API Endpoint Hit: Request Question')
         // Check if there is a quiz for today
