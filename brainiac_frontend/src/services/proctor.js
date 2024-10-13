@@ -1,13 +1,14 @@
 import axios from 'axios';
 
-const getTodaysQuiz = async () => {
-  try {
-    const response = await axios.get('http://localhost:4008/api/proctor/quiz', { withCredentials: true });
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching today\'s quiz:', error);
-    throw error;
-  }
+const getTodaysQuiz = (handleSuccess, handleError) => {
+  axios
+    .get('http://localhost:4008/api/proctor/quiz/today', { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.error('Error fetching today\'s quiz:', error);
+    });
 };
 
 const getQuestion = async (proctor) => {
