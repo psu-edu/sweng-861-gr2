@@ -4,13 +4,23 @@ import SideDrawer from '../util/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../util/UserContext';
 import quiz from '../../images/quiz.png';
+import { beginQuiz } from '../services/proctor';
 
 function Dashboard() {
   const { user } = useUser();
   const navigate = useNavigate();
 
   const startQuizButtonClicked = () => {
-    navigate('/quiz');
+    beginQuiz(
+      user._id,
+      (data) => {
+        console.log('Quiz started:', data);
+        navigate('/quiz', { state: { proctor: data } });
+      },
+      (error) => {
+        console.error('Error starting quiz:', error);
+      }
+    );
   };
 
   return (

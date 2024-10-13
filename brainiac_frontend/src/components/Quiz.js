@@ -4,19 +4,20 @@ import SideDrawer from './util/SideDrawer';
 import { getTodaysQuiz, answerQuestion } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { useLocation } from 'react-router-dom';
 
 function Quiz() {
+  const location = useLocation();
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [proctor, setProctor] = useState(null); // Assuming you have a proctor state
+  const [proctor, setProctor] = useState(location.state.proctor);
 
   useEffect(() => {
     getTodaysQuiz(
       (data) => {
-        console.log('Quiz data:', data); // Debugging line
+        console.log('Quiz data:', data);
         setQuiz(data.quiz);
-        setProctor(data); // Assuming proctor data is returned
         setLoading(false);
       },
       (error) => {
@@ -39,6 +40,7 @@ function Quiz() {
 
     Object.entries(selectedAnswers).forEach(([questionId, answer]) => {
       answerQuestion(
+        proctor,
         questionId,
         answer,
         (response) => {
