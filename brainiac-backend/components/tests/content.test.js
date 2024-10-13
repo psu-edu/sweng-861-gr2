@@ -94,4 +94,10 @@ describe("Validate content functions", () => {
     await content.deleteQuiz(quiz._id);
     console.log(newQuiz);
   });
+
+  it("Should generate quizzes for the next 3 days", async () => {
+    const quizzes = await content.generateUpcomingQuizzes(3);
+    const quizzes2 = await content.generateUpcomingQuizzes(3);
+    expect(quizzes2[1].questions[1].question).toBe(quizzes[1].questions[1].question);
+  }, 100000)
 });
