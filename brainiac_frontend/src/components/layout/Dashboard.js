@@ -3,6 +3,7 @@ import { Typography, Box, Button, Card, CardContent, CardActions, CardMedia } fr
 import SideDrawer from '../util/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../util/UserContext';
+import quiz from '../../images/daily-quiz-top-header.png';
 
 function Dashboard() {
   const { user } = useUser();
@@ -16,11 +17,11 @@ function Dashboard() {
     <Box sx={{ display: 'flex' }}>
       <SideDrawer />
       <Box sx={{ flexGrow: 1, p: 3, mt: 8, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Card variant="outlined" sx={{ maxWidth: 400, textAlign: 'center', boxShadow: 3 }}>
+        <Card variant="outlined" sx={{ maxWidth: 600, textAlign: 'center', boxShadow: 3 }}>
           <CardMedia
             component="img"
-            height="140"
-            image="https://via.placeholder.com/400x140.png?text=Quiz+Time!"
+            height="200"
+            image={quiz} 
             alt="Quiz Time"
           />
           <CardContent>
