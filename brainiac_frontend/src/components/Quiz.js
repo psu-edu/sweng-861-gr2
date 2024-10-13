@@ -14,7 +14,7 @@ function Quiz() {
     getTodaysQuiz(
       (data) => {
         console.log('Quiz data:', data); // Debugging line
-        setQuiz(data);
+        setQuiz(data.quiz);
         setLoading(false);
       },
       (error) => {
