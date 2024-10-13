@@ -6,6 +6,7 @@ const bcrypt = require("bcrypt");
 const validator = require("validator");
 const passport = require("../passportConfig");
 const winston = require("winston");
+const proctorComp = require("./proctor");
 
 const saltRounds = 10;
 
@@ -35,6 +36,7 @@ const getAllUsers = async (req, res) => {
     .select(["_id", "username"]);
   res.status(200).json(allUsers);
 };
+
 // get single User
 const getUser = async (req, res) => {
   const { id } = req.params;
@@ -50,8 +52,8 @@ const getUser = async (req, res) => {
 
   res.status(200).json(singleUser);
 };
-//create new User
 
+//create new User
 const createUser = async (req, res) => {
   const { username, password, name, userType } = req.body;
 
@@ -74,6 +76,7 @@ const createUser = async (req, res) => {
   }
 };
 
+// login user
 const authenticateLogin = (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) {
@@ -103,6 +106,7 @@ const authenticateLogin = (req, res, next) => {
   })(req, res, next);
 };
 
+// check if user is logged in
 const isAuthenticated = (req, res, next) => {
   if (req.isAuthenticated()) {
     return next(); // User is authenticated, proceed to the next middleware/route handler
@@ -114,6 +118,7 @@ const isAuthenticated = (req, res, next) => {
   return res.status(401).json({ message: "User not authenticated" });
 };
 
+// add friend
 const addFriend = async (req, res) => {
   const { user, friend } = req.body;
   const activeUser = req.user;
@@ -195,6 +200,7 @@ const addFriend = async (req, res) => {
   }
 };
 
+// remove friend
 const removeFriend = async (req, res) => {
   const { user, friend } = req.body;
   const activeUser = req.user;
@@ -356,6 +362,7 @@ const updateUser = async (req, res) => {
   }
 };
 
+// logout user
 const logoutHandler = async (req, res) => {
   try {
     if (!req.isAuthenticated())
@@ -379,6 +386,88 @@ const logoutHandler = async (req, res) => {
   }
 };
 
+// get friend list function
+const getFriendList = async (user) => {
+  // populate friends list
+  await user.populate('friendsList');
+
+  // make list of usernames
+  var friendList = [];
+  for (let i = 0; i < user.friendsList.length; i++ ) {
+    friendList.push({ 
+      user: user.friendsList[i].username 
+    });
+  }
+  return friendList
+}
+
+// get friend list endpoint
+const getFriendListEndpoint = async (req, res) => {
+  try {
+    const friendList = await getFriendList(req.user)
+    res.status(200).json({ friendList })
+  } catch (error) {
+    logger.error("Friend-list error:", error);
+    return res.status(500).json({ error: "An error occurred while fetching the friend list for " + req.user.username });
+  }
+}
+
+// generate leaderboard function
+const generateLeaderboard = async (user, quiz) => {
+  // get list of users
+  var userList = await getFriendList(user);
+  userList.push({
+    user: user.username
+  })
+  
+  // find scores for each user for today's quiz
+  var leaderboard = [];
+  for (i = 0; i < userList.length; i++) {
+    const { _id } = await User.findOne({ username: userList[i].user });
+    const user_score = await Score.findOne({ user: _id, quiz: quiz._id })
+    var score = -1;
+    if (user_score) {
+      score = user_score.score;
+    }
+    leaderboard.push({
+      user: userList[i].user,
+      score: score
+    })
+  }
+
+  // sort leaderboard by score
+  function compareScores( a, b ) {
+    if(a.score > b.score ) { return -1; }
+    if(a.score < b.score ) { return 1; }
+    return 0;
+  }
+  leaderboard.sort( compareScores );
+
+  // add rank values to the leaderboard
+  // matching scores will receive the same ranking
+  var rankCount = 1;
+  for (i = 0; i < leaderboard.length; i++) {
+    if ( i != 0 && leaderboard[i].score < leaderboard[i-1].score ) {
+      rankCount++
+    }
+    leaderboard[i]["rank"] = rankCount;
+  }
+
+  return leaderboard
+}
+
+// generate leaderboard endpoint
+const generateLeaderboardEndpoint = async (req, res) => {
+  try {
+    const quiz = proctorComp.getTodaysQuiz();
+    const leaderboard = await generateLeaderboard(req.user, quiz)
+    res.status(200).json({ leaderboard })
+  } catch (error) {
+    logger.error("Leaderboard error:", error);
+    return res.status(500).json({ error: "An error occurred while fetching the leaderboard for " + req.user.username });
+  }
+}
+
 module.exports = {
   getAllUsers,
   getUser,
@@ -390,4 +479,8 @@ module.exports = {
   removeFriend,
   updateUser,
   logoutHandler,
+  getFriendList,
+  getFriendListEndpoint,
+  generateLeaderboard,
+  generateLeaderboardEndpoint
 };
