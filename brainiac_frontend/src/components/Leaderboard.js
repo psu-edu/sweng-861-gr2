@@ -8,9 +8,11 @@ import Header from './layout/Header';
 import SideDrawer from './util/SideDrawer';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 function Leaderboard() {
   const { user } = useUser();
+  const navigate = useNavigate();
 
   const { pendingRequests, setPendingRequests } = usePendingRequests();
   const [friends, setFriends] = useState([]);
@@ -33,7 +35,7 @@ function Leaderboard() {
         setLoading(false);
       }
     );
-  }, [user]);
+  }, [navigate]);
 
   return (
     <Box sx={{ display: 'flex' }}>
@@ -64,13 +66,15 @@ function Leaderboard() {
                                     </Card>
                                 )
                             } else {
+                                let backColor = '#6b03fc'
+                                if (user.rank == 1) {backColor = '#bf9300'}
                                 return(
-                                    <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2, background: '#6b03fc', color: 'white' }}>
+                                    <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2, background: backColor, color: 'white' }}>
                                         <CardContent>
                                             <Typography variant="body1" sx={{ mb: 0 }}>
-                                                <div>{user.rank}</div>
                                                 <div>{user.user}</div>
-                                                <div>{user.score}</div>
+                                                <div>{`Rank: ${user.rank}`}</div>
+                                                <div>{`Score: ${user.score}`}</div>
                                             </Typography>
                                         </CardContent>
                                     </Card>
