@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { usePendingRequests } from '../components/util/PendingRequests';
-import { getAllUsers, removeFriend, getFriendsList } from '../services/user'; // Import the new service
+import { getAllUsers, removeFriend, getFriendsList } from '../services/user';
 import { acceptFriendRequest, declineFriendRequest, sendFriendRequest, getPendingRequests } from '../services/friends';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
