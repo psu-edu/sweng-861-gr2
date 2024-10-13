@@ -39,7 +39,7 @@ if (process.env.NODE_ENV !== "production") {
 var router = express.Router();
 
 // get all quizzes
-router.get("/quiz", userComp.isAuthenticated, async (req, res, next) => {
+router.post("/quizzes", userComp.isAuthenticated, async (req, res, next) => {
   try {
     logger.info("API Endpoint hit: Get All Quizzes");
     if (req.user.userType !== "admin")
@@ -56,7 +56,7 @@ router.get("/quiz", userComp.isAuthenticated, async (req, res, next) => {
 });
 
 // get specific quiz with id
-router.get("/quiz/:id", userComp.isAuthenticated, async (req, res, next) => {
+router.post("/quiz/:id", userComp.isAuthenticated, async (req, res, next) => {
   try {
     logger.info("API Endpoint hit: Get Specific Quiz");
     if (req.user.userType !== "admin")
