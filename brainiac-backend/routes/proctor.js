@@ -62,6 +62,11 @@ router.post('/quiz', userComp.isAuthenticated, async (req, res) => {
         await proctor.populate('quiz');
         logger.info('Returning quiz info to ' + req.user.username)
         res.status(200).json({
+            proctor: {
+                currentQuestion: proctor.currentQuestion,
+                currentScore: proctor.currentScore,
+                state: proctor.state
+            },
             quiz: {
                 _id: proctor.quiz._id,
                 date: proctor.quiz.date,
@@ -93,17 +98,34 @@ router.post('/question', userComp.isAuthenticated, async (req, res) => {
             return res.status(400).json({ error: 'User has not started a quiz today' });
         }
 
+        // see if quiz is completed already
+        if (proctor.state == 'Complete') {
+            logger.warn('User has already completed todays quiz')
+            res.status(429).json({
+                proctor: {
+                    currentQuestion: proctor.currentQuestion,
+                    currentScore: proctor.currentScore,
+                    state: proctor.state
+                }
+            })
+        }
+
         // get current question
         var { proctor, question } = await proctorComp.getQuestion(proctor);
-        console.log(proctor)
-        console.log(question)
         if (!question) {
             logger.error('Could not find question');
             return res.status(500).json({ error: 'Could not find question' });
         }
 
         // return the question to the requester 
-        res.status(200).json({ question });
+        res.status(200).json({ 
+            proctor: {
+                currentQuestion: proctor.currentQuestion,
+                currentScore: proctor.currentScore,
+                state: proctor.state
+            }, 
+            question 
+        });
 
     } catch (error) {
         logger.error('Internal error encountered while processing Request Question endpoint:' + error.message)
@@ -137,7 +159,14 @@ router.post('/answer', userComp.isAuthenticated, async (req, res) => {
         var { proctor, answer } = await proctorComp.answerQuestion(proctor, question_id, answerSubmitted);
 
         // Respond to request
-        res.status(200).json({ answer });
+        res.status(200).json({ 
+            proctor: {
+                currentQuestion: proctor.currentQuestion,
+                currentScore: proctor.currentScore,
+                state: proctor.state
+            }, 
+            answer 
+        });
 
     } catch (error) {
         logger.error('Internal error encountered while processing Answer Question endpoint:' + error.message)

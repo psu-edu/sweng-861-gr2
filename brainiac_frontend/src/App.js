@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginRegister from './components/auth/LoginRegister';
 import Dashboard from './components/layout/Dashboard';
+import Quiz from './components/Quiz';
 import Header from './components/layout/Header';
 import { UserProvider, useUser } from './components/util/UserContext';
 import { PendingRequestsProvider } from './components/util/PendingRequests';
@@ -25,6 +26,14 @@ function AppContent() {
           element={
             <PrivateRoute>
               <Dashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/quiz"
+          element={
+            <PrivateRoute>
+              <Quiz />
             </PrivateRoute>
           }
         />
