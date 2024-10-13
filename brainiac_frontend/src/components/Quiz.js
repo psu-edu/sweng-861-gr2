@@ -14,6 +14,7 @@ function Quiz() {
   useEffect(() => {
     getTodaysQuiz(
       (data) => {
+        console.log('Quiz data:', data); // Debugging line
         setQuiz(data);
         setLoading(false);
       },
@@ -49,7 +50,7 @@ function Quiz() {
     );
   }
 
-  if (!quiz) {
+  if (!quiz || !quiz.questions || quiz.questions.length === 0) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <Typography variant="h6" color="error">Failed to load quiz.</Typography>
