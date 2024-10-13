@@ -13,10 +13,12 @@ function Quiz() {
   useEffect(() => {
     getTodaysQuiz(
       (data) => {
+        console.log('Quiz data:', data); // Debugging line
         setQuiz(data);
         setLoading(false);
       },
       (error) => {
+        console.error('Error fetching today\'s quiz:', error);
         toast.error('Failed to load quiz.');
         setLoading(false);
       }
