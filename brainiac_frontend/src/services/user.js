@@ -88,6 +88,17 @@ const getFriendList = (handleSuccess, handleError) => {
     });
 };
 
+const getLeaderboard = (handleSuccess, handleError) => {
+  axios
+    .post(`http://localhost:4008/api/user/leaderboard`, {}, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response?.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.log(error);
+    });
+};
+
 export {
   createUser,
   loginUser,
@@ -96,5 +107,6 @@ export {
   addFriend,
   removeFriend,
   updateUser,
-  getFriendList
+  getFriendList,
+  getLeaderboard
 };

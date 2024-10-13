@@ -5,6 +5,7 @@ import Dashboard from './components/layout/Dashboard';
 import Header from './components/layout/Header';
 import { UserProvider, useUser } from './components/util/UserContext';
 import { PendingRequestsProvider } from './components/util/PendingRequests';
+import Leaderboard from './components/Leaderboard';
 import ManageFriends from './components/ManageFriends';
 import ManageProfile from './components/ManageProfile';
 import PrivateRoute from './components/util/PrivateRoute';
@@ -24,6 +25,14 @@ function AppContent() {
           element={
             <PrivateRoute>
               <Dashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/leaderboard"
+          element={
+            <PrivateRoute>
+              <Leaderboard />
             </PrivateRoute>
           }
         />

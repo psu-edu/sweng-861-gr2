@@ -428,6 +428,7 @@ const generateLeaderboardEndpoint = async (req, res) => {
   try {
     const quiz = proctorComp.getTodaysQuiz();
     const leaderboard = await generateLeaderboard(req.user, quiz)
+    logger.info("API Endpoint Hit: Generate Leaderboard")
     res.status(200).json({ leaderboard })
   } catch (error) {
     logger.error("Leaderboard error:", error);
