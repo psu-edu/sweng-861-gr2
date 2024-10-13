@@ -1,22 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Typography, Card, CardContent, Button, CircularProgress, RadioGroup, FormControlLabel, Radio, FormControl } from '@mui/material';
 import SideDrawer from './util/SideDrawer';
-import { getTodaysQuiz, answerQuestion } from '../services/proctor';
+import { getTodaysQuiz } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useLocation } from 'react-router-dom';
 
 function Quiz() {
-  const location = useLocation();
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedAnswers, setSelectedAnswers] = useState({});
-  const [proctor, setProctor] = useState(location.state.proctor);
 
   useEffect(() => {
     getTodaysQuiz(
       (data) => {
-        console.log('Quiz data:', data);
+        console.log('Quiz data:', data); // Debugging line
         setQuiz(data.quiz);
         setLoading(false);
       },
@@ -36,29 +33,8 @@ function Quiz() {
   };
 
   const onQuizSubmit = () => {
-    let allSuccessful = true;
-
-    Object.entries(selectedAnswers).forEach(([questionId, answer]) => {
-      answerQuestion(
-        proctor,
-        questionId,
-        answer,
-        (response) => {
-          console.log('Answer submitted:', response);
-        },
-        (error) => {
-          console.error('Error submitting answer:', error);
-          toast.error('Failed to submit answer.');
-          allSuccessful = false;
-        }
-      );
-    });
-
-    if (allSuccessful) {
-      toast.success('Quiz submitted successfully!');
-    } else {
-      toast.error('Some answers failed to submit.');
-    }
+    console.log('Selected Answers:', selectedAnswers);
+    toast.success('Quiz submitted!');
   };
 
   if (loading) {
