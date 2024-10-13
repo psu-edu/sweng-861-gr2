@@ -20,33 +20,25 @@ function ManageFriends() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getFriendList(
-      (data) => {
-        setFriends(data.friendList.map( (u) => { return u.user }))
-      },
-      (error) => {
-        console.error(error);
-      }
-    )
+    const fetchFriendsAndUsers = async () => {
+      try {
+        const friendData = await getFriendList();
+        setFriends(friendData.friendList.map(friend => friend.user));
 
-    getAllUsers(
-      (data) => {
-        setAllUsers(data.filter(u => u.username !== user.username));
-      },
-      (error) => {
-        console.error(error);
-      }
-    );
+        const allUserData = await getAllUsers();
+        setAllUsers(allUserData.filter(u => u.username !== user.username));
 
-    getPendingRequests(
-      user._id,
-      (data) => {
-        setPendingRequests(data);
-      },
-      (error) => {
-        console.error('Error fetching pending requests:', error);
+        const pendingData = await getPendingRequests(user._id);
+        setPendingRequests(pendingData);
+
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+        setLoading(false);
       }
-    );
+    };
+
+    fetchFriendsAndUsers();
   }, [user, setPendingRequests]);
 
   const handleSendFriendRequest = () => {
@@ -79,7 +71,7 @@ function ManageFriends() {
         setPendingRequests(pendingRequests.filter(req => req._id !== requestId));
         getFriendList(
           (data) => {
-            setFriends(data.map(friend => friend.username));
+            setFriends(data.friendList.map(friend => friend.user));
           },
           (error) => {
             console.error('Error updating friends list:', error);

@@ -394,29 +394,21 @@ const logoutHandler = async (req, res) => {
 
 // get friend list function
 const getFriendList = async (user) => {
-  // populate friends list
-  await user.populate('friendsList');
-
-  // make list of usernames
-  var friendList = [];
-  for (let i = 0; i < user.friendsList.length; i++ ) {
-    friendList.push({ 
-      user: user.friendsList[i].username 
-    });
-  }
-  return friendList
-}
+  await user.populate('friendsList', 'username');
+  return user.friendsList.map(friend => ({ user: friend.username }));
+};
 
 // get friend list endpoint
 const getFriendListEndpoint = async (req, res) => {
   try {
-    const friendList = await getFriendList(req.user)
-    res.status(200).json({ friendList })
+    const friendList = await getFriendList(req.user);
+    res.status(200).json({ friendList });
   } catch (error) {
     logger.error("Friend-list error:", error);
     return res.status(500).json({ error: "An error occurred while fetching the friend list for " + req.user.username });
   }
-}
+};
+
 
 // generate leaderboard function
 const generateLeaderboard = async (user, quiz) => {
