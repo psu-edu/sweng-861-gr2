@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const getTodaysQuiz = (handleSuccess, handleError) => {
   axios
-    .get('http://localhost:4008/api/proctor/quiz/today', { withCredentials: true })
+    .get('http://localhost:4008/api/proctor/quiz', { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response.data);
     })
