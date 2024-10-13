@@ -345,7 +345,7 @@ Caveats:
 Sample Request:
 
 ```javascript
-axios.get('/api/user/friend-list');
+axios.post('/api/user/friend-list');
 ```
 
 Sample Response Body:
@@ -380,7 +380,7 @@ Caveats:
 Sample Request:
 
 ```javascript
-axios.get('/api/user/leaderboard');
+axios.post('/api/user/leaderboard');
 ```
 
 Sample Response Body:
@@ -420,7 +420,7 @@ Caveats:
 Sample Request:
 
 ```javascript
-axios.get("/api/proctor/quiz");
+axios.post("/api/proctor/quiz");
 ```
 
 Sample Response Body:
@@ -452,7 +452,7 @@ Caveats:
 Sample Request:
 
 ```javascript
-axios.get("/api/proctor/question");
+axios.post("/api/proctor/question");
 ```
 
 Sample Response Body:
@@ -521,7 +521,7 @@ Caveats:
 Sample Request:
 
 ```javascript
-axios.get("/api/content/quiz");
+axios.post("/api/content/quizzes");
 ```
 
 Sample Response Body:
@@ -565,7 +565,7 @@ Caveats:
 Sample Request:
 
 ```javascript
-axios.get("/api/content/quiz/{quiz _id number}");
+axios.post("/api/content/quiz/{quiz _id number}");
 ```
 
 Sample Response Body:
