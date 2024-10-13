@@ -50,6 +50,15 @@ API Endpoint descriptions
 
 **API Endpoints:**
 - [User Functions](#user)
+  - [Get All Users](#get-all-users)
+  - [Get Specific User](#get-user)
+  - [Create User](#create-user)
+  - [Log in](#log-in)
+  - [Log out](#log-out)
+  - [Add Friend](#add-friend)
+  - [Remove Friend](#remove-friend)
+  - [Delete User](#delete-user)
+  - [Update User](#update-user)
   - [Get Friend List](#friend-list)
   - [Generate Leaderboard](#generate-leaderboard)
 - [Quiz Proctoring](#proctor)
@@ -70,11 +79,264 @@ API Endpoint descriptions
 
 ## User Function Endpoints
 
+<a id="get-all-users"></a>
+
+### Get All Users
+
+Description: This endpoint returns a list of all usernames and their database ids.
+
+Sample Request:
+
+```javascript
+axios.get('/api/user/');
+```
+
+Sample Response Body:
+
+```json
+[
+    {
+        "_id": "6709f4ff4cb10a009458b30d",
+        "username": "Chris2"
+    },
+    {
+        "_id": "6709f38d4ddbebc4e7f66b6c",
+        "username": "Chris1"
+    }
+]
+```
+
+<a id="get-user"></a>
+
+### Get Specific User
+
+Description: This endpoint returns username and id for a single user based on a given id.
+
+Sample Request:
+
+```javascript
+axios.get('/api/user/6709f4ff4cb10a009458b30d');
+```
+
+Sample Response Body:
+
+```json
+{
+    "_id": "6709f4ff4cb10a009458b30d",
+    "username": "Chris2"
+}
+```
+
+<a id="create-user"></a>
+
+### Create User
+
+Description: This endpoint allows for creation of a new user.
+
+Caveats:
+ - username must not already be taken.
+ - password is hashed in the database and will be returned hashed
+
+Sample Request:
+
+```javascript
+axios.post('/api/user/').send({
+   username: 'someUsername',
+   password: 'somePassword',
+   name: 'someNickname'
+});
+```
+
+Sample Response Body:
+
+```json
+{
+   "_id": "6709f4ff4cb10a009458b30d",
+   "username": "someUsername",
+   "password": "$2b$10$H/Y2ILZB3PlVFcdq/T9o8.kBE5JqDtt6WKcy67p5Lmh2/JFp5jt/O",
+   "name": "someNickname",
+   "userType": "regular",
+   "friendsList": [ "6709f4ff4cb10a009458b30d", "6709f4ff4cb10a009458b30d" ],
+   "createdAt": "Date",
+   "updatedAt": "Date"
+}
+```
+
+<a id="log-in"></a>
+
+### Log In
+
+Description: This endpoint allows for a user to log in with valid credentials. When they succeed, a valid user session is created for them, so they gain access to many other api endpoints.
+
+Caveats:
+ - Must pass valid username and password
+
+Sample Request:
+
+```javascript
+axios.post('/api/user/login').send({
+   username: 'someUsername',
+   password: 'somePassword',
+});
+```
+
+Sample Response Body:
+
+```json
+{
+   "name": "someNickname",
+   "username": "someUsername",
+   "_id": "user id string",
+   "message": "Logged in someUsername"
+}
+```
+
+<a id="log-out"></a>
+
+### Log Out
+
+Description: This endpoint allows for a user with a currently active session to log out. The session will be deactivated.
+
+Caveats:
+ - Must be logged in
+
+Sample Request:
+
+```javascript
+axios.post('/api/user/logout').send();
+```
+
+Sample Response Body:
+
+```json
+{
+   "message": "someUsername logged out successfully"
+}
+```
+
+<a id="add-friend"></a>
+
+### Add Friend
+
+Description: This endpoint allows for a logged in user to add another user as a friend on their account. Or allows an admin to add a friend to another user's account.
+
+Caveats:
+ - Must be logged in as user or as an admin
+ - Both user and friend must match a valid username
+ - user and friend must be different
+
+Sample Request:
+
+```javascript
+axios.post('/api/user/add-friend').send({
+   user: 'someUsername',
+   friend: 'someOtherUsername',
+});
+```
+
+Sample Response Body:
+
+```json
+{
+   "message": "Friend added successfully for both users!",
+   "userA_friendsList": "updatedUserA.friendsList (list of user _ids)",
+   "userB_friendsList": "updatedUserB.friendsList (list of user _ids)",
+}
+```
+
+<a id="remove-friend"></a>
+
+### Remove Friend
+
+Description: This endpoint allows for a logged in user to remove another user from their friend list. Or allows an admin to remove a friend from another user's account.
+
+Caveats:
+ - Must be logged in as user or as an admin
+ - Both user and friend must match a valid username
+ - user and friend must be different
+
+Sample Request:
+
+```javascript
+axios.post('/api/user/remove-friend').send({
+   user: 'someUsername',
+   friend: 'someOtherUsername',
+});
+```
+
+Sample Response Body:
+
+```json
+{
+   "message": "Friend deleted successfully from both users!",
+   "userA_friendsList": "updatedUserA.friendsList (list of user _ids)",
+   "userB_friendsList": "updatedUserB.friendsList (list of user _ids)",
+}
+```
+
+<a id="delete-user"></a>
+
+### Delete User
+
+Description: This endpoint allows for a logged in user to delete their own account from the site, or allows an admin to delete another user.
+
+Caveats:
+ - Must be logged in as user or admin
+
+Sample Request:
+
+```javascript
+axios.delete('/api/user/6709f4ff4cb10a009458b30d');
+```
+
+Sample Response Body:
+
+```json
+{
+   "message": "User removed successfully"
+}
+```
+
+<a id="update-user"></a>
+
+### Update User
+
+Description: This endpoint allows for a logged in user to update their account, or allows for an admin to update another user's account.
+
+Caveats:
+ - new username must not already be taken.
+ - password is hashed in the database and will be returned hashed
+
+Sample Request:
+
+```javascript
+axios.patch('/api/user/6709f4ff4cb10a009458b30d').send({
+   username: 'someUsername',
+   password: 'somePassword',
+   name: 'someNickname'
+});
+```
+
+Sample Response Body:
+
+```json
+{
+   "_id": "6709f4ff4cb10a009458b30d",
+   "username": "someUsername",
+   "password": "$2b$10$H/Y2ILZB3PlVFcdq/T9o8.kBE5JqDtt6WKcy67p5Lmh2/JFp5jt/O",
+   "name": "someNickname",
+   "userType": "regular",
+   "friendsList": [ "6709f4ff4cb10a009458b30d", "6709f4ff4cb10a009458b30d" ],
+   "createdAt": "Date",
+   "updatedAt": "Date"
+}
+```
+
 <a id="friend-list"></a>
 
 ### Get Friend List
 
-Description: This endpoint returns the user's friend list.
+Description: This endpoint returns the currently logged in user's friend list.
 
 Caveats:
 
@@ -184,7 +446,8 @@ Caveats:
 
 - You must be logged in to use this endpoint.
 - The frontend must have initiated a quiz attempt using the Begin Quiz endpoint before calling this endpoint.
-- This endpoint will start a timer, that will be used to score the user. If this endpoint is activated again before an answer is recieved, it will respond with the same data again.
+- This endpoint will start a timer, that will be used to score the user. If the user takes longer than 60 seconds to submit an answer, they will get 0 points, even if the answer is correct.
+- If this endpoint is activated again before an answer is recieved, it will respond with the same data again.
 
 Sample Request:
 
@@ -218,7 +481,7 @@ Caveats:
 - You must be logged in to use this endpoint.
 - The frontend must have initiated a question attempt by calling the Request Question endpoint before calling this endpoint.
 - This endpoint will stop the timer, and use the answer, and the time taken to assign the user a score. If this endpoint is activated again before another question is sent, it will respond again with the same data.
-- When 0 questions remain, the quiz attempt is finished, and the score returned by this function is the user's final score, which is stored in the database by the backend server.
+- When 0 questions remain, the quiz attempt is finished, and the score returned by this function is the user's final score, which is also stored in the database by the backend server.
 
 Sample Request:
 
@@ -434,38 +697,6 @@ Sample Response Body:
          ... // 6 total questions
       ]
    }
-}
-```
-
-<a id="generate-quiz-from-headlines"></a>
-
-### Generate a Quiz from a random Headline
-
-Description: Allows the generation of a question in JSON format, obtained through a prompt to Google's Gemini AI tool. NewsAPI is used to generate the headline.
-
-Caveats:
-
-- You can use the npm packages newsapi and @google-ai/generativelanguage to get the headlines and use the AI tool, respectively.
-- You must be logged in as an administrator to use this endpoint.
-
-Sample Request:
-
-```javascript
-axios.post("/api/content/quiz/generateAIQuestion");
-```
-
-Sample Response Body:
-
-```json
-{
-  "question": {
-    "type": "boolean",
-    "difficulty": "easy",
-    "category": "Space & Astronomy",
-    "question": "A solar storm can create the opportunity to see the Northern Lights.",
-    "answers": ["True", "False"],
-    "solution": "True"
-  }
 }
 ```
 
