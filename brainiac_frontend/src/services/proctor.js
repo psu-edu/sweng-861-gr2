@@ -35,26 +35,3 @@ const answerQuestion = async (proctor, questionId, answerSubmitted) => {
 };
 
 export { getTodaysQuiz, getQuestion, answerQuestion };
-
-
-
-
-// import axios from 'axios';
-
-// const getTodaysQuiz = (handleSuccess, handleError) => {
-//     axios
-//       .get(`http://localhost:4008/api/quiz/today`)
-//       .then(response => {
-//         handleSuccess && handleSuccess(response?.data);
-//       })
-//       .catch(error => {
-//         handleError ? handleError(error) : console.log(error);
-//       });
-//   };
-
-// export{
-//   getTodaysQuiz
-// //   beginQuiz,
-// //   getQuestion,
-// //   answerQuestion
-// };

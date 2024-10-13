@@ -2,7 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LoginRegister from './components/auth/LoginRegister';
 import Dashboard from './components/layout/Dashboard';
-import Quiz from './components/util/Quiz';
+import Quiz from './components/Quiz';
 import Header from './components/layout/Header';
 import { UserProvider } from './components/util/UserContext';
 import ManageFriends from './components/ManageFriends';
