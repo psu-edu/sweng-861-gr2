@@ -39,6 +39,6 @@ router.patch("/:id", isAuthenticated, updateUser);
 
 router.post('/friend-list', isAuthenticated, getFriendListEndpoint);
 
-router.post('leaderboard', isAuthenticated, generateLeaderboardEndpoint);
+router.post('/leaderboard', isAuthenticated, generateLeaderboardEndpoint);
 
 module.exports = router;
