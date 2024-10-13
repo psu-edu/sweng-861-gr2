@@ -70,7 +70,7 @@ function Quiz() {
               {`Question ${currentQuestionIndex + 1}`}
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              {currentQuestion.question}
+              {currentQuestion.question} {/* Ensure this matches the API response */}
             </Typography>
             <FormControl component="fieldset">
               <RadioGroup
