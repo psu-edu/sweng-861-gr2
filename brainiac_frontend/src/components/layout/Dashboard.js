@@ -3,12 +3,30 @@ import { Typography, Box, Button, Card, CardContent, CardActions, CardMedia } fr
 import SideDrawer from '../util/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import quiz from '../../images/quiz.png';
+import { beginQuiz } from '../services/proctor'; // Import the beginQuiz function
+import { useUser } from '../util/UserContext'; // Assuming you have a UserContext
 
 function Dashboard() {
   const navigate = useNavigate();
+  const { user } = useUser(); // Get the user from context
 
   const startQuizButtonClicked = () => {
-    navigate('/quiz');
+    if (!user) {
+      console.error('User not logged in');
+      return;
+    }
+
+    beginQuiz(
+      user._id,
+      'quizId', // Replace with the actual quiz ID
+      (data) => {
+        console.log('Quiz started:', data);
+        navigate('/quiz', { state: { proctor: data } });
+      },
+      (error) => {
+        console.error('Error starting quiz:', error);
+      }
+    );
   };
 
   return (
