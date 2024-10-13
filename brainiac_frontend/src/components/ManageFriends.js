@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { usePendingRequests } from '../components/util/PendingRequests';
-import { getAllUsers, removeFriend } from '../services/user';
+import { getAllUsers, removeFriend, getFriendsList } from '../services/user'; // Import the new service
 import { acceptFriendRequest, declineFriendRequest, sendFriendRequest, getPendingRequests } from '../services/friends';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
@@ -20,20 +20,26 @@ function ManageFriends() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setFriends(user.friendsList || []);
-
-    getAllUsers(
+    getFriendsList(
       (data) => {
-        setAllUsers(data.filter(u => u.username !== user.username));
+        setFriends(data.map(friend => friend.username));
         setLoading(false);
       },
       (error) => {
-        console.error(error);
+        console.error('Error fetching friends list:', error);
         setLoading(false);
       }
     );
 
-    // Fetch pending friend requests
+    getAllUsers(
+      (data) => {
+        setAllUsers(data.filter(u => u.username !== user.username));
+      },
+      (error) => {
+        console.error(error);
+      }
+    );
+
     getPendingRequests(
       user._id,
       (data) => {
@@ -73,13 +79,12 @@ function ManageFriends() {
       { requestId },
       () => {
         setPendingRequests(pendingRequests.filter(req => req._id !== requestId));
-        // Update friends list
-        getAllUsers(
+        getFriendsList(
           (data) => {
-            setFriends(data.filter(u => user.friendsList.includes(u._id)).map(u => u.username));
+            setFriends(data.map(friend => friend.username));
           },
           (error) => {
-            console.error(error);
+            console.error('Error updating friends list:', error);
           }
         );
         toast.success('Friend request accepted!');
