@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Card, CardContent, CardActions, Button, CircularProgress, RadioGroup, FormControlLabel, Radio, FormControl } from '@mui/material';
+import { Box, Typography, Card, CardContent, Button, CircularProgress, RadioGroup, FormControlLabel, Radio, FormControl } from '@mui/material';
 import SideDrawer from './util/SideDrawer';
 import { getTodaysQuiz } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
@@ -8,8 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 function Quiz() {
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState('');
+  const [selectedAnswers, setSelectedAnswers] = useState({});
 
   useEffect(() => {
     getTodaysQuiz(
@@ -26,20 +25,17 @@ function Quiz() {
     );
   }, []);
 
-  const onQuestionSubmit = () => {
-    if (!selectedAnswer) {
-      toast.error('Please select an answer.');
-      return;
-    }
+  const handleAnswerChange = (questionId, answer) => {
+    setSelectedAnswers({
+      ...selectedAnswers,
+      [questionId]: answer,
+    });
+  };
 
-    // Handle answer submission logic here
-
-    if (currentQuestionIndex < quiz.questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-      setSelectedAnswer('');
-    } else {
-      toast.success('Quiz completed!');
-    }
+  const onQuizSubmit = () => {
+    // Handle quiz submission logic here
+    console.log('Selected Answers:', selectedAnswers);
+    toast.success('Quiz submitted!');
   };
 
   if (loading) {
@@ -58,53 +54,51 @@ function Quiz() {
     );
   }
 
-  const currentQuestion = quiz.questions[currentQuestionIndex];
-
   return (
     <Box sx={{ display: 'flex', height: '100vh' }}>
       <SideDrawer />
-      <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', p: 3 }}>
-        <Card sx={{ maxWidth: 600, width: '100%', p: 3, boxShadow: 3, borderRadius: 2 }}>
-          <CardContent>
-            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
-              {`Question ${currentQuestionIndex + 1}`}
-            </Typography>
-            <Typography variant="body1" sx={{ mb: 2 }}>
-              {currentQuestion.question} {/* Ensure this matches the API response */}
-            </Typography>
-            <FormControl component="fieldset">
-              <RadioGroup
-                value={selectedAnswer}
-                onChange={(e) => setSelectedAnswer(e.target.value)}
-              >
-                {currentQuestion.answers.map((answer, index) => (
-                  <FormControlLabel
-                    key={index}
-                    value={answer}
-                    control={<Radio />}
-                    label={answer}
-                  />
-                ))}
-              </RadioGroup>
-            </FormControl>
-          </CardContent>
-          <CardActions sx={{ justifyContent: 'center' }}>
-            <Button
-              size="large"
-              onClick={onQuestionSubmit}
-              variant="contained"
-              sx={{
-                backgroundColor: '#1A0F3B',
-                color: '#FFFFFF',
-                '&:hover': {
-                  backgroundColor: '#0F0A1E',
-                },
-              }}
-            >
-              Submit
-            </Button>
-          </CardActions>
-        </Card>
+      <Box sx={{ flexGrow: 1, p: 3, overflowY: 'auto' }}>
+        {quiz.questions.map((question, index) => (
+          <Card key={question._id} sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
+            <CardContent>
+              <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
+                {`Question ${index + 1}`}
+              </Typography>
+              <Typography variant="body1" sx={{ mb: 2 }}>
+                {question.question}
+              </Typography>
+              <FormControl component="fieldset">
+                <RadioGroup
+                  value={selectedAnswers[question._id] || ''}
+                  onChange={(e) => handleAnswerChange(question._id, e.target.value)}
+                >
+                  {question.answers.map((answer, idx) => (
+                    <FormControlLabel
+                      key={idx}
+                      value={answer}
+                      control={<Radio />}
+                      label={answer}
+                    />
+                  ))}
+                </RadioGroup>
+              </FormControl>
+            </CardContent>
+          </Card>
+        ))}
+        <Button
+          size="large"
+          onClick={onQuizSubmit}
+          variant="contained"
+          sx={{
+            backgroundColor: '#1A0F3B',
+            color: '#FFFFFF',
+            '&:hover': {
+              backgroundColor: '#0F0A1E',
+            },
+          }}
+        >
+          Submit Quiz
+        </Button>
       </Box>
       <ToastContainer />
     </Box>
