@@ -65,6 +65,7 @@ const generateQuestions = async (category, numQues, difficulty, session) => {
   const opentdbQuestions = await opentdb.getQuestions({
     amount: numQues,
     category: category,
+    type: 'multiple',
     difficulty: difficulty,
     session: session,
   });
