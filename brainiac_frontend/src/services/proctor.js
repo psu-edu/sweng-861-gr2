@@ -11,6 +11,17 @@ const getTodaysQuiz = (handleSuccess, handleError) => {
     });
 };
 
+const beginQuiz = (userId, quizId, handleSuccess, handleError) => {
+  axios
+    .post('http://localhost:4008/api/proctor/begin', { userId, quizId }, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.error('Error starting quiz:', error);
+    });
+};
+
 const getQuestion = (proctor, handleSuccess, handleError) => {
   axios
     .post('http://localhost:4008/api/proctor/question', { proctor }, { withCredentials: true })
@@ -33,4 +44,4 @@ const answerQuestion = (questionId, answerSubmitted, handleSuccess, handleError)
     });
 };
 
-export { getTodaysQuiz, getQuestion, answerQuestion };
+export { getTodaysQuiz, beginQuiz, getQuestion, answerQuestion };
