@@ -26,7 +26,7 @@ function Quiz() {
       (data) => {
         setProctor(data.proctor);
         setQuiz(data.quiz);
-        if (data.proctor.state == 'In Progress') {
+        if (data.proctor.state === 'In Progress') {
           fetchQuestion();
         } else {
           setLoading(false);
@@ -48,7 +48,7 @@ function Quiz() {
         setLoading(false);
       },
       (error) => {
-        if (error.response.data.proctor.state == 'Complete') {
+        if (error.response.data.proctor.state === 'Complete') {
           setProctor(error.response.data.proctor);
         } else {
           console.error('Error fetching question:', error);
@@ -107,7 +107,7 @@ function Quiz() {
     );
   }
 
-  if (proctor.state == 'Complete') {
+  if (proctor.state === 'Complete') {
     return (
       <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <SideDrawer />
