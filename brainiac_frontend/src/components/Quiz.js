@@ -4,17 +4,24 @@ import SideDrawer from './util/SideDrawer';
 import { getTodaysQuiz, getQuestion, answerQuestion } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 function Quiz() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [selectedAnswer, setSelectedAnswer] = useState('');
-  const [proctor, setProctor] = useState(location.state.proctor);
+  const [proctor, setProctor] = useState(location.state?.proctor || null);
 
   useEffect(() => {
+    if (!proctor) {
+      toast.error('Proctor data is missing.');
+      navigate('/dashboard');
+      return;
+    }
+
     getTodaysQuiz(
       (data) => {
         setQuiz(data.quiz);
@@ -26,7 +33,7 @@ function Quiz() {
         setLoading(false);
       }
     );
-  }, []);
+  }, [proctor, navigate]);
 
   const fetchQuestion = () => {
     getQuestion(
