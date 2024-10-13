@@ -1,13 +1,15 @@
 import React from 'react';
-import { Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Box, Avatar, Typography, Button } from '@mui/material';
+import { Drawer, List, ListItem, ListItemIcon, ListItemText, Divider, Box, Avatar, Typography, Button, Badge } from '@mui/material';
 import { AccountCircle, Quiz, Leaderboard, Group, Settings, ExitToApp } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../util/UserContext';
+import { usePendingRequests } from '../util/PendingRequests';
 import { logoutUser } from '../../services/user';
 import { toast } from 'react-toastify';
 
 function SideDrawer() {
   const { user, setUser } = useUser();
+  const { pendingRequests } = usePendingRequests();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -57,12 +59,20 @@ function SideDrawer() {
         {[
           { text: 'Daily Quiz', icon: <Quiz sx={{ color: '#1A0F3B' }} />, path: '/dashboard' },
           { text: 'Leaderboard', icon: <Leaderboard sx={{ color: '#1A0F3B' }} />, path: '/leaderboard' },
-          { text: 'Manage Friends', icon: <Group sx={{ color: '#1A0F3B' }} />, path: '/manage-friends' },
+          { text: 'Manage Friends', icon: <Group sx={{ color: '#1A0F3B' }} />, path: '/manage-friends', badge: pendingRequests.length },
           { text: 'Manage Profile', icon: <Settings sx={{ color: '#1A0F3B' }} />, path: '/manage-profile' },
         ].map((item, index) => (
           <React.Fragment key={index}>
             <ListItem button onClick={() => handleNavigation(item.path)}>
-              <ListItemIcon>{item.icon}</ListItemIcon>
+              <ListItemIcon>
+                {item.badge ? (
+                  <Badge badgeContent={item.badge} color="error">
+                    {item.icon}
+                  </Badge>
+                ) : (
+                  item.icon
+                )}
+              </ListItemIcon>
               <ListItemText primary={item.text} sx={{ color: '#1A0F3B' }} />
             </ListItem>
             <Divider />
