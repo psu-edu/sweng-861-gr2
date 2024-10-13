@@ -21,18 +21,19 @@ const getQuestion = async (proctor) => {
   }
 };
 
-const answerQuestion = async (proctor, questionId, answerSubmitted) => {
-  try {
-    const response = await axios.post(`http://localhost:4008/api/proctor/answer`, {
+const answerQuestion = (proctor, questionId, answerSubmitted, handleSuccess, handleError) => {
+  axios
+    .post('http://localhost:4008/api/proctor/answer', {
       proctor,
       questionId,
       answerSubmitted
+    })
+    .then(response => {
+      handleSuccess && handleSuccess(response.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.error('Error submitting answer:', error);
     });
-    return response.data;
-  } catch (error) {
-    console.error('Error submitting answer:', error);
-    throw error;
-  }
 };
 
 export { getTodaysQuiz, getQuestion, answerQuestion };
