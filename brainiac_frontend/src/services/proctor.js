@@ -13,7 +13,7 @@ const getTodaysQuiz = (handleSuccess, handleError) => {
 
 const beginQuiz = (userId, quizId, handleSuccess, handleError) => {
   axios
-    .post('http://localhost:4008/api/proctor/quiz', { userId, quizId }, { withCredentials: true })
+    .post('http://localhost:4008/api/proctor/quiz', { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response.data);
     })

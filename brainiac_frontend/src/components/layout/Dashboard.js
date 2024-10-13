@@ -17,8 +17,6 @@ function Dashboard() {
     }
 
     beginQuiz(
-      user._id,
-      'quizId', // Replace with the actual quiz ID
       (data) => {
         console.log('Quiz started:', data);
         navigate('/quiz', { state: { proctor: data } });
