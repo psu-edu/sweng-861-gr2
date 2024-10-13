@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, List, ListItem, ListItemText, Button, Divider, Autocomplete, TextField, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, CircularProgress } from '@mui/material';
 import { useUser } from '../components/util/UserContext';
 import { usePendingRequests } from '../components/util/PendingRequests';
-import { getAllUsers, removeFriend, getFriendsList } from '../services/user';
 import { acceptFriendRequest, declineFriendRequest, sendFriendRequest, getPendingRequests } from '../services/friends';
+import { getAllUsers, removeFriend, getFriendList } from '../services/user';
 import Header from './layout/Header'; 
 import SideDrawer from './util/SideDrawer';
 import { toast, ToastContainer } from 'react-toastify';
@@ -20,16 +20,14 @@ function ManageFriends() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getFriendsList(
+    getFriendList(
       (data) => {
-        setFriends(data.map(friend => friend.username));
-        setLoading(false);
+        setFriends(data.friendList.map( (u) => { return u.user }))
       },
       (error) => {
-        console.error('Error fetching friends list:', error);
-        setLoading(false);
+        console.error(error);
       }
-    );
+    )
 
     getAllUsers(
       (data) => {
@@ -79,7 +77,7 @@ function ManageFriends() {
       { requestId },
       () => {
         setPendingRequests(pendingRequests.filter(req => req._id !== requestId));
-        getFriendsList(
+        getFriendList(
           (data) => {
             setFriends(data.map(friend => friend.username));
           },

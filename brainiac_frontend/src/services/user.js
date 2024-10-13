@@ -77,9 +77,9 @@ const updateUser = (userId, userData, handleSuccess, handleError) => {
     });
 };
 
-const getFriendsList = (handleSuccess, handleError) => {
+const getFriendList = (handleSuccess, handleError) => {
   axios
-    .get(`http://localhost:4008/api/user/friend-list`, { withCredentials: true })
+    .post(`http://localhost:4008/api/user/friend-list`, {}, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response?.data);
     })
@@ -96,5 +96,5 @@ export {
   addFriend,
   removeFriend,
   updateUser,
-  getFriendsList
+  getFriendList
 };

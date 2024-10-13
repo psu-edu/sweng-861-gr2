@@ -55,24 +55,30 @@ const getUser = async (req, res) => {
 
 //create new User
 const createUser = async (req, res) => {
-  const { username, password, name, userType } = req.body;
-
-  const sanitizedUsername = validator.escape(username).trim();
-  const sanitizedName = validator.escape(name).trim();
-  const sanitizedUserType = validator.escape(userType).trim();
-
   try {
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const { username, password, name, userType } = req.body;
 
-    const newUser = await User.create({
-      username: sanitizedUsername,
-      password: hashedPassword,
-      name: sanitizedName,
-      userType: sanitizedUserType,
-    });
-    res.status(200).json(newUser);
+    const sanitizedUsername = validator.escape(username).trim();
+    const sanitizedName = validator.escape(name).trim();
+    const sanitizedUserType = validator.escape(userType).trim();
+
+    try {
+      const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+      const newUser = await User.create({
+        username: sanitizedUsername,
+        password: hashedPassword,
+        name: sanitizedName,
+        userType: sanitizedUserType,
+      });
+      res.status(200).json(newUser);
+    } catch (error) {
+      logger.warn(error)
+      res.status(400).json({ error: error.message });
+    }
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    logger.error(error)
+    res.status(500).json({ error: error.message });
   }
 };
 

@@ -6,6 +6,7 @@ const opentdb = require("open-trivia-db");
 const axios = require("axios");
 const NewsAPI = require("newsapi");
 const winston = require("winston");
+const moment = require("moment");
 const newsapi = new NewsAPI(process.env.NEWS_API_KEY);
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
@@ -131,7 +132,12 @@ const generateQuiz = async (date, category, numQues) => {
   const quiz = new Quiz(quizContents);
 
   await quiz.save();
-  await addAiGeneratedQuestionToQuiz(quiz._id);
+  try {
+    await addAiGeneratedQuestionToQuiz(quiz._id);
+  } catch {
+    logger.warn("AI Question Generation failed, saved quiz without AI question.")
+  }
+  
   logger.info("Successfully generated quiz: " + quiz);
   return quiz;
 };
@@ -212,8 +218,8 @@ const generateQuizFromHeadlines = async (headlines) => {
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
   const prompt = `
-      Based on the following news headlines, generate one quiz question in JSON format that includes:
-      - type (either 'boolean' or 'multiple')
+      Based on the following news headlines, without using the word headline, generate one difficult, stand alone multiple choice question in JSON format that includes:
+      - type ('multiple')
       - difficulty (choose from 'easy', 'medium', 'hard')
       - category (a relevant category based on the headline)
       - question (the quiz question)
@@ -301,14 +307,42 @@ const addAiGeneratedQuestionToQuiz = async (quizId) => {
   }
 };
 
+// internal function to find a quiz with a date of today
+const getQuiz = async (quizDate) => {
+  const startDate = moment(quizDate).startOf('day').toDate();
+  const endDate = moment(quizDate).endOf('day').toDate();
+  const quiz = await Quiz.findOne({ date: {
+      $gte: startDate,
+      $lte: endDate
+  } })
+  return quiz
+}
+
+// Generate Quizzes for the next n days
+const generateUpcomingQuizzes = async (numDays) => {
+  var startDate = moment(new Date()).startOf('day').toDate();
+  var endDate = new Date().setDate(startDate.getDate() + numDays);
+  var quizzes = [];
+  for (var d = startDate; d < endDate; d.setDate(d.getDate() + 1)) {
+    var quiz = await getQuiz(d);
+    if (!quiz) {
+      logger.info("Generating a new quiz for date: " + d)
+      quiz = await generateQuiz(d, opentdb.Category.random(), 6);
+    }
+    quizzes.push(quiz)
+  }
+  return quizzes
+}
+
 module.exports = {
-  getOpenTDBApiSession: getOpenTDBApiSession,
-  generateQuestions: generateQuestions,
-  generateQuiz: generateQuiz,
-  createQuiz: createQuiz,
-  updateQuiz: updateQuiz,
-  deleteQuiz: deleteQuiz,
-  getNewsHeadlines: getNewsHeadlines,
-  generateQuizFromHeadlines: generateQuizFromHeadlines,
-  addAiGeneratedQuestionToQuiz: addAiGeneratedQuestionToQuiz,
+  getOpenTDBApiSession,
+  generateQuestions,
+  generateQuiz,
+  createQuiz,
+  updateQuiz,
+  deleteQuiz,
+  getNewsHeadlines,
+  generateQuizFromHeadlines,
+  addAiGeneratedQuestionToQuiz,
+  generateUpcomingQuizzes
 };

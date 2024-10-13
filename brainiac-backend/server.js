@@ -2,6 +2,9 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const cron = require("node-cron");
+
+const contentComp = require("./components/content")
 
 const userRoute = require("./routes/user");
 const proctorRoute = require("./routes/proctor");
@@ -63,9 +66,17 @@ app.use("/api/friends", friendRoutes); // Added friend routes
 // Listen to port after DB is connected
 mongoose
   .connect(process.env.MONGO_DB)
-  .then(() => {
-    if (process.env.NODE_ENV !== "test") {
+  .then(async () => {
+    if (process.env.NODE_ENV != "test") {
       logger.info("DB is connected");
+      // On startup, after connecting to the database, make sure that 
+      // there is a quiz for today and for the next 2 days
+      logger.info("Checking that upcoming quizzes are available...")
+      await contentComp.generateUpcomingQuizzes(2);
+      logger.info("Scheduling cron to auto-generate quizzes daily at 00:01:00...")
+      cron.schedule('0 1 0 * * *', async () => {
+        await contentComp.generateUpcomingQuizzes(2);
+      })
     }
     app.listen(process.env.PORT, (error) => {
       if (process.env.NODE_ENV !== "test") {

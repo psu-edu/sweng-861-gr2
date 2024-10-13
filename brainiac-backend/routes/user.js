@@ -37,8 +37,8 @@ router.delete("/:id", isAuthenticated, deleteUser);
 
 router.patch("/:id", isAuthenticated, updateUser);
 
-router.get('/friend-list', isAuthenticated, getFriendListEndpoint);
+router.post('/friend-list', isAuthenticated, getFriendListEndpoint);
 
-router.get('leaderboard', isAuthenticated, generateLeaderboardEndpoint);
+router.post('/leaderboard', isAuthenticated, generateLeaderboardEndpoint);
 
 module.exports = router;
