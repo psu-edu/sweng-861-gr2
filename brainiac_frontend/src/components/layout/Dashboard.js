@@ -3,6 +3,7 @@ import { Typography, Box, Button, Card, CardContent, CardActions, CardMedia } fr
 import SideDrawer from '../util/SideDrawer';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../util/UserContext';
+import quiz from '../../images/quiz.png';
 
 function Dashboard() {
   const { user } = useUser();
@@ -20,7 +21,7 @@ function Dashboard() {
           <CardMedia
             component="img"
             height="300"
-            image="/path/to/your/image.jpg" // Replace with your image path
+            image={quiz}
             alt="Quiz Time"
           />
           <CardContent>
