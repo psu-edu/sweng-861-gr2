@@ -39,7 +39,6 @@ function Quiz() {
 
     Object.entries(selectedAnswers).forEach(([questionId, answer]) => {
       answerQuestion(
-        proctor,
         questionId,
         answer,
         (response) => {
