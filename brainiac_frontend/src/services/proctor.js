@@ -24,9 +24,9 @@ const getQuestion = async (proctor) => {
 const answerQuestion = (questionId, answerSubmitted, handleSuccess, handleError) => {
   axios
     .post('http://localhost:4008/api/proctor/answer', {
+      withCredentials: true,
       questionId,
-      answerSubmitted,
-      withCredentials: true
+      answerSubmitted
     })
     .then(response => {
       handleSuccess && handleSuccess(response.data);
