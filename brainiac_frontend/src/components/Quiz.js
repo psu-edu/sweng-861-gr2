@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Card, CardContent, CardActions, Button, CircularProgress } from '@mui/material';
+import { Box, Typography, Card, CardContent, CardActions, Button, CircularProgress, RadioGroup, FormControlLabel, Radio, FormControl } from '@mui/material';
 import SideDrawer from './util/SideDrawer';
 import { getTodaysQuiz } from '../services/proctor';
 import { toast, ToastContainer } from 'react-toastify';
@@ -9,6 +9,7 @@ function Quiz() {
   const [quiz, setQuiz] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState('');
 
   useEffect(() => {
     getTodaysQuiz(
@@ -25,8 +26,16 @@ function Quiz() {
   }, []);
 
   const onQuestionSubmit = () => {
+    if (!selectedAnswer) {
+      toast.error('Please select an answer.');
+      return;
+    }
+
+    // Handle answer submission logic here
+
     if (currentQuestionIndex < quiz.questions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setSelectedAnswer('');
     } else {
       toast.success('Quiz completed!');
     }
@@ -60,9 +69,23 @@ function Quiz() {
               {`Question ${currentQuestionIndex + 1}`}
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              {currentQuestion.text}
+              {currentQuestion.question}
             </Typography>
-            {/* Add form fields for answers here */}
+            <FormControl component="fieldset">
+              <RadioGroup
+                value={selectedAnswer}
+                onChange={(e) => setSelectedAnswer(e.target.value)}
+              >
+                {currentQuestion.answers.map((answer, index) => (
+                  <FormControlLabel
+                    key={index}
+                    value={answer}
+                    control={<Radio />}
+                    label={answer}
+                  />
+                ))}
+              </RadioGroup>
+            </FormControl>
           </CardContent>
           <CardActions sx={{ justifyContent: 'center' }}>
             <Button
