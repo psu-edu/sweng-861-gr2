@@ -11,23 +11,20 @@ const getTodaysQuiz = (handleSuccess, handleError) => {
     });
 };
 
-const getQuestion = async (proctor) => {
-  try {
-    const response = await axios.post(`http://localhost:4008/api/proctor/question`, { proctor });
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching question:', error);
-    throw error;
-  }
+const getQuestion = (proctor, handleSuccess, handleError) => {
+  axios
+    .post('http://localhost:4008/api/proctor/question', { proctor }, { withCredentials: true })
+    .then(response => {
+      handleSuccess && handleSuccess(response.data);
+    })
+    .catch(error => {
+      handleError ? handleError(error) : console.error('Error fetching question:', error);
+    });
 };
 
 const answerQuestion = (questionId, answerSubmitted, handleSuccess, handleError) => {
   axios
-    .post('http://localhost:4008/api/proctor/answer', {
-      withCredentials: true,
-      questionId,
-      answerSubmitted
-    })
+    .post('http://localhost:4008/api/proctor/answer', { questionId, answerSubmitted }, { withCredentials: true })
     .then(response => {
       handleSuccess && handleSuccess(response.data);
     })
