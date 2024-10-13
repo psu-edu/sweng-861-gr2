@@ -24,8 +24,13 @@ function Quiz() {
 
     beginQuiz(
       (data) => {
+        setProctor(data.proctor);
         setQuiz(data.quiz);
-        fetchQuestion();
+        if (data.proctor.state == 'In Progress') {
+          fetchQuestion();
+        } else {
+          setLoading(false);
+        }
       },
       (error) => {
         console.error('Error fetching today\'s quiz:', error);
@@ -33,19 +38,24 @@ function Quiz() {
         setLoading(false);
       }
     );
-  }, [proctor, navigate]);
+  }, [navigate]);
 
   const fetchQuestion = () => {
     getQuestion(
       (data) => {
-        console.log(data)
+        setProctor(data.proctor);
         setCurrentQuestion(data.question);
         setLoading(false);
       },
       (error) => {
-        console.error('Error fetching question:', error);
-        toast.error('Failed to load question.');
-        setLoading(false);
+        if (error.response.data.proctor.state == 'Complete') {
+          setProctor(error.response.data.proctor);
+        } else {
+          console.error('Error fetching question:', error);
+          toast.error('Failed to load question.');
+          setLoading(false);
+        }
+        
       }
     );
   };
@@ -65,6 +75,12 @@ function Quiz() {
       selectedAnswer,
       (response) => {
         console.log('Answer submitted:', response);
+        setProctor(response.proctor);
+        if (response.answer.correct) {
+          toast.success('Correct!')
+        } else {
+          toast.warn('Wrong Answer!')
+        }
         if (response.answer.questionsRemaining > 0) {
           setSelectedAnswer('');
           fetchQuestion();
@@ -79,12 +95,59 @@ function Quiz() {
     );
   };
 
+  const onClickMyLeaderboard = () => {
+    navigate('/leaderboard')
+  }
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
         <CircularProgress />
       </Box>
     );
+  }
+
+  if (proctor.state == 'Complete') {
+    return (
+      <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
+      <SideDrawer />
+      <Box sx={{ flexGrow: 1, p: 3, overflowY: 'auto', mt: 8 }}>
+        <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2, background: '#1A0F3B', color: 'white' }}>
+          <CardContent>
+            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: 'white', mb: 2 }}>
+              Today's Trivia Quiz
+            </Typography>
+            <Typography variant="body1" sx={{ mb: 2 }}>
+              <div>Status: {proctor.state}</div>
+              <div>Score: {proctor.currentScore}</div>
+            </Typography>
+          </CardContent>
+        </Card>
+        <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
+          <CardContent>
+            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
+              Quiz Completed! Check your leaderboard for high scores!
+            </Typography>
+          </CardContent>
+        </Card>
+        <Button
+          size="large"
+          onClick={onClickMyLeaderboard}
+          variant="contained"
+          sx={{
+            backgroundColor: '#1A0F3B',
+            color: '#FFFFFF',
+            '&:hover': {
+              backgroundColor: '#0F0A1E',
+            },
+          }}
+        >
+          My Leaderboard
+        </Button>
+      </Box>
+      <ToastContainer />
+    </Box>
+    )
   }
 
   if (!currentQuestion) {
@@ -99,6 +162,17 @@ function Quiz() {
     <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <SideDrawer />
       <Box sx={{ flexGrow: 1, p: 3, overflowY: 'auto', mt: 8 }}>
+        <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2, background: '#1A0F3B', color: 'white' }}>
+          <CardContent>
+            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: 'white', mb: 2 }}>
+              Today's Trivia Quiz
+            </Typography>
+            <Typography variant="body1" sx={{ mb: 2 }}>
+              <div>Status: {proctor.state}</div>
+              <div>Score: {proctor.currentScore}</div>
+            </Typography>
+          </CardContent>
+        </Card>
         <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
           <CardContent>
             <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>

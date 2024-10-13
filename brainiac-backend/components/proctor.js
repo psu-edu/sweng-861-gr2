@@ -54,7 +54,8 @@ const beginQuiz = async (user_id, quiz_id) => {
             user: user_id,
             quiz: quiz_id,
             currentQuestion: 0,
-            currentScore: 0
+            currentScore: 0,
+            state: 'In Progress'
         })
         await proctor.save()
     }
@@ -139,6 +140,10 @@ const answerQuestion = async (proctor, question_id, answerSubmitted) => {
     proctor.currentQuestion = proctor.currentQuestion + 1;
     proctor.currentScore = proctor.currentScore + questionScore;
     proctor.questionStartTime = undefined;
+    // update proctor.state
+    if (proctor.currentQuestion >= proctor.quiz.questions.length) {
+        proctor.state = 'Complete'
+    }
     await proctor.save();
 
     // get questions remaining

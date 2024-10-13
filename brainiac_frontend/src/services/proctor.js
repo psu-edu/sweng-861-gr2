@@ -15,7 +15,7 @@ const beginQuiz = (handleSuccess, handleError) => {
   axios
     .post('http://localhost:4008/api/proctor/quiz', {}, { withCredentials: true })
     .then(response => {
-      handleSuccess && handleSuccess(response.data);
+      handleSuccess(response.data);
     })
     .catch(error => {
       handleError ? handleError(error) : console.error('Error starting quiz:', error);
