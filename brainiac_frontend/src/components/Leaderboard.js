@@ -57,9 +57,9 @@ function Leaderboard() {
                             console.log(user)
                             if (user.score == -1) {
                                 return(
-                                    <Card sx={{ mb: 2, boxShadow: 3, borderRadius: 2, background: 'gray', color: 'black' }}>
+                                    <Card sx={{ mb: 1, boxShadow: 3, borderRadius: 2, background: '#575757', color: 'black' }}>
                                         <CardContent>
-                                            <Typography variant="body1" sx={{ mb: 0 }}>
+                                            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#242423', mb: 0 }}>
                                                 <div>{user.user}</div>
                                             </Typography>
                                         </CardContent>
@@ -71,8 +71,10 @@ function Leaderboard() {
                                 return(
                                     <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2, background: backColor, color: 'white' }}>
                                         <CardContent>
-                                            <Typography variant="body1" sx={{ mb: 0 }}>
+                                            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: 'white', mb: 1 }}>
                                                 <div>{user.user}</div>
+                                            </Typography>
+                                            <Typography variant="body1" sx={{ mb: 0 }}>
                                                 <div>{`Rank: ${user.rank}`}</div>
                                                 <div>{`Score: ${user.score}`}</div>
                                             </Typography>

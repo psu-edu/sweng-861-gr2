@@ -125,7 +125,7 @@ function Quiz() {
         </Card>
         <Card sx={{ mb: 3, boxShadow: 3, borderRadius: 2 }}>
           <CardContent>
-            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 2 }}>
+            <Typography variant="h5" component="div" sx={{ fontWeight: 'bold', color: '#1A0F3B', mb: 0 }}>
               Quiz Completed! Check your leaderboard for high scores!
             </Typography>
           </CardContent>
@@ -179,7 +179,9 @@ function Quiz() {
               {`Question ${currentQuestion.questionNum}`}
             </Typography>
             <Typography variant="body1" sx={{ mb: 2 }}>
-              {currentQuestion.question}
+              <div style={{fontWeight: 'bold'}}>{`Category: ${currentQuestion.category}`}</div>
+              <div style={{fontWeight: 'bold'}}>{`Difficulty: ${currentQuestion.difficulty}`}</div>
+              <div>{currentQuestion.question}</div>
             </Typography>
             <FormControl component="fieldset">
               <RadioGroup

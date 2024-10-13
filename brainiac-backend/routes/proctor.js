@@ -46,7 +46,6 @@ router.post('/quiz', userComp.isAuthenticated, async (req, res) => {
         logger.info('API Endpoint Hit: Begin Quiz')
         // Check if there is a quiz for today
         const quiz = await proctorComp.getTodaysQuiz()
-        console.log(quiz)
         if (!quiz) {
             logger.warn('Could not find a quiz for todays date')
             return res.status(404).json({ error: 'There is no quiz available for today' });
@@ -58,7 +57,6 @@ router.post('/quiz', userComp.isAuthenticated, async (req, res) => {
             logger.error('Could not find or create ProctorState');
             return res.status(500).json({ error: 'Failed to find or create a ProctorState' });
         }
-        console.log(proctor);
         await proctor.populate('quiz');
         logger.info('Returning quiz info to ' + req.user.username)
         res.status(200).json({
