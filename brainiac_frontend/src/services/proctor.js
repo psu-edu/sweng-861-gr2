@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const getTodaysQuiz = async () => {
   try {
-    const response = await axios.get('http://localhost:4008/api/proctor/quiz/today');
+    const response = await axios.get('http://localhost:4008/api/proctor/quiz', { withCredentials: true });
     return response.data;
   } catch (error) {
     console.error('Error fetching today\'s quiz:', error);
